@@ -1,6 +1,9 @@
 import { describeStatus } from '../shared/freshness.ts'
 import type { Facility, Item, Report, StatusEntry } from '../shared/types.ts'
 import type { Db } from './db.ts'
+import { ITEMS } from '../shared/items.ts'
+
+const ITEM_ORDER = ITEMS.map((i) => i.id)
 
 export class NotFound extends Error {
   constructor(public code: 'unknown_facility' | 'unknown_item') { super(code) }
@@ -16,8 +19,6 @@ export async function listItems(db: Db): Promise<Item[]> {
   // The 8 medicines are inserted in display order; keep that order.
   return db.query<Item>(`select id, display_name as name from item order by array_position($1::text[], id), id`, [ITEM_ORDER])
 }
-import { ITEMS } from '../shared/items.ts'
-const ITEM_ORDER = ITEMS.map((i) => i.id)
 
 interface Row extends Report { facility_id: string; item_id: string }
 
