@@ -27,3 +27,14 @@ export const copy = {
   stale: (phrase: string, when: string) => `Reported ${phrase} ${when} — may have changed`,
   history: (phrase: string, date: string) => `Not confirmed recently. Last reported ${phrase} on ${date}`,
 }
+
+/** Messages the API returns with an error code. */
+export const apiError = {
+  unknown_facility: 'There is no clinic with that ID.',
+  unknown_item: 'There is no medicine with that ID.',
+  not_found: 'There is nothing at this address.',
+  method_not_allowed: 'This address does not accept that kind of request.',
+  too_large: 'The request is too large.',
+  server_error: 'Something went wrong on the server. Try again in a minute.',
+} as const
+export type ApiErrorCode = keyof typeof apiError
