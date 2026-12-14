@@ -2,5 +2,5 @@
   "extends": "../tsconfig.json",
   "compilerOptions": { "lib": ["ES2022"], "types": ["node"] },
   "include": ["../shared", ".", "../scripts", "../api"],
-  "exclude": ["**/*.test.ts", "testing.ts"]
+  "exclude": ["../**/*.test.ts", "../**/*.test.tsx", "testing.ts"]
 }
