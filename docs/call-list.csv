@@ -1,0 +1,25 @@
+﻿order,facility_id,facility_name,ward,type,latitude,longitude,grid3_location_warning,question_to_settle
+1,SN_53F204432A,T / Wada Kujama Primary Health Centre,Kujama,Primary Health Center,10.4767236,7.6357879,,Is this the Kujama PHC in the news reports?
+2,SN_EA9C03CD00,Kujama Gari Primary Health Centre,Kujama,Clinic,10.4578633,7.6377821,,Is this separate from T/Wada Kujama PHC?
+3,SN_FC85663817,Sabon Tasha Primary Health Centre,Sabon Tasha,Primary Health Center,10.4476825,7.4508809,,
+4,SN_4E495CE982,Unguwan Boro Primary Health Centre,Sabon Tasha,Clinic,10.455165,7.4639916,,
+5,SN_7D48F4EE96,Narayi Primary Health Centre,Narayi,Primary Health Center,10.4765944,7.4572226,"cluster with another point in 50m, cluster with another point in 100m",Is this the same site as Narayi Family Care Hospital? (records 3 m apart)
+6,SN_EAE2DDD71A,Tbl Narayi Primary Health Centre,Narayi,Primary Health Center,10.4727058,7.4415589,,
+7,SN_C2E2AA4D32,Nasarawa Primary Health Centre,Nassarawa,Primary Health Center,10.4713629,7.3999567,,
+8,SN_749DBC1728,Kadi Primary Health Center,Nassarawa,Primary Health Center,10.485619,7.28018,,
+9,SN_A0F3027D80,Sabon Gari Primary Health Centre,Sabon Gari,Primary Health Center,10.4601698,7.3955307,"cluster with another point in 50m, cluster with another point in 100m",
+10,SN_BBB288AEF7,Kudandan Primary Health Centre,Sabon Gari,Clinic,10.47899,7.3738083,,
+11,SN_F33619360A,Yelwa Primary Health Centre,Yelwa,Clinic,10.4469238,7.4404061,,
+12,SN_214265E763,Romi Primary Health Centre,Yelwa,Primary Health Center,10.4352035,7.420616,"cluster with another point in 50m, cluster with another point in 100m",Is this the same clinic as Yelwa Primary Health Care? (records 8 m apart)
+13,SN_31CB41BD5D,Maraban Rido Primary Health Centre,Rido,Primary Health Center,10.4321464,7.5287769,,
+14,SN_AE0B1BB354,Dan Honu A Primary Health Center,Rido,Primary Health Center,10.5259928,7.4895938,,Is this the same clinic as Danhono Health Centre? (records 174 m apart)
+15,SN_B1C7290520,Kakau Primary Health Centre,Kakau,Primary Health Center,10.3756773,7.3953344,cluster with another point in 100m,Is this the same clinic as Kakau Primary Health Care Center? (similar names)
+16,SN_12A4379D4D,Sabon Gayan Health Centre,Kakau,Clinic,10.3180094,7.3879002,,
+17,SN_76D8F98E3B,Gwagwada Primary Health Centre,Gwagwada,Primary Health Center,10.253576,7.2283323,,
+18,SN_68E48DCB26,Bakin Kasuwa Health Clinic,Gwagwada,Clinic,10.28427,7.30262,,
+19,SN_4E70C1155C,Chikun Primary Health Care,Chikun,Primary Health Center,10.272899,7.108828,,
+20,SN_B4C87454E3,Katarma Primary Health Center,Chikun,Primary Health Center,10.045851,7.103547,,
+21,SN_36ADAC5690,Buruku Primary Health Centre,Kunai,Primary Health Center,10.6217019,7.2304752,,
+22,SN_57BEEC96E4,Baranje Health Centre,Kunai,Clinic,10.5673317,7.2231713,,Is this the same clinic as Baranje Health Clinic? (similar names)
+23,SN_E3EE9EAE24,Kuriga Primary Health Centre,Kuriga,Primary Health Center,10.7047296,6.8012309,,
+24,SN_7FC1B115F2,Manini Primary Health Centre,Kuriga,Clinic,10.6558786,6.8510503,,

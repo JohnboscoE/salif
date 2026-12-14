@@ -1,0 +1,12 @@
+private/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.data/
+.data-demo/
+.superpowers/
+.vercel/
+BUILD.md
+salif.md
