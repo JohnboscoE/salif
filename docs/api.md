@@ -1,6 +1,6 @@
 # Salif API
 
-All endpoints except `POST /api/reports` are `GET`. All return JSON, and send `Cache-Control: no-store`. Times are UTC ISO 8601; `generated_at` is the server's clock when the answer was made, so the app can recalculate ages later on the phone.
+All endpoints except `POST /api/reports` and `POST /api/ussd` are `GET`. All but `/api/ussd` return JSON, and send `Cache-Control: no-store`. Times are UTC ISO 8601; `generated_at` is the server's clock when the answer was made, so the app can recalculate ages later on the phone.
 
 Every `text` field is the same sentence the app and USSD show, made by `describeStatus` in `shared/freshness.ts`. It says "reported", never "confirmed".
 
@@ -100,6 +100,20 @@ A wrong code, another clinic's code, a turned-off code and an unknown clinic all
 ```json
 {"error":{"code":"bad_code","message":"That code doesn't match this clinic."}}
 ```
+
+## `POST /api/ussd`
+
+For a USSD gateway such as Africa's Talking. The body is form-encoded (`sessionId`, `serviceCode`, `phoneNumber`, `text`); only `text` is read, and nothing is stored or logged. The answer is `text/plain`, starting `CON` (another menu follows) or `END`, and never over 182 characters. The menu goes medicine → ward → clinic; `0` shows the next page.
+
+```text
+POST text=          → CON Salif: which medicine?  1 Oxytocin … 8 Amoxicillin
+POST text=1         → CON Which ward?  1 Chikun … 12 Yelwa
+POST text=1*3       → CON Which clinic?  1 Daji PHC … 0 More
+POST text=1*3*0*12  → END Unguwan Madaki Health Centre
+                      Oxytocin: No report yet
+```
+
+The app has a simulator for this at `#/ussd`. It is not a live phone code.
 
 ## Errors
 

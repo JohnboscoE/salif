@@ -2,6 +2,8 @@ import { apiError, type ApiErrorCode } from '../shared/copy.ts'
 import type { Db } from './db.ts'
 import { ApiFail, submitReport } from './reports.ts'
 import { getStatuses, listFacilities, listItems, NotFound } from './status.ts'
+import { ussdReply } from './ussd.ts'
+import { ussdText } from '../shared/copy.ts'
 
 export interface AppDeps { db: Db; now?: () => Date; demo?: boolean }
 export type App = (req: Request, ctx: { ip: string }) => Promise<Response>
@@ -40,6 +42,20 @@ export function createApp({ db, now = () => new Date(), demo = false }: AppDeps)
         const t = now()
         const q = { facility: url.searchParams.get('facility') || undefined, item: url.searchParams.get('item') || undefined }
         return json({ generated_at: t.toISOString(), statuses: await getStatuses(db, q, t) })
+      },
+    },
+    '/api/ussd': {
+      // Africa's Talking posts sessionId, serviceCode, phoneNumber and text. Only text is read; nothing is stored.
+      POST: async (req) => {
+        let reply: string
+        try {
+          const text = new URLSearchParams(await req.text()).get('text') ?? ''
+          reply = await ussdReply(db, text.slice(0, 200), now())
+        } catch (e) {
+          console.error('USSD failed:', e instanceof Error ? e.message : e)
+          reply = `END ${ussdText.failed}`
+        }
+        return new Response(reply, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
       },
     },
     '/api/reports': {

@@ -8,6 +8,7 @@ import { About } from './screens/About.tsx'
 import { Clinic } from './screens/Clinic.tsx'
 import { Find } from './screens/Find.tsx'
 import { ReportForm } from './screens/ReportForm.tsx'
+import { Ussd } from './screens/Ussd.tsx'
 import { builtInSnapshot, effectiveNow, loadSnapshot, readSaved, restate, type Loaded } from './snapshot.ts'
 
 export type Locate = { status: 'idle' | 'asking' | 'failed' | 'far' } | { status: 'ok'; origin: Point }
@@ -60,7 +61,7 @@ export function App() {
     )
   }
 
-  const item = route.name === 'about' ? 'oxytocin' : route.item
+  const item = route.name === 'about' || route.name === 'ussd' ? 'oxytocin' : route.item
   const demo = snapshot.demo === true
   const failedWithNothing = !loading && snapshot.statuses === null
 
@@ -80,8 +81,9 @@ export function App() {
       {route.name === 'clinic' && <Clinic snapshot={snapshot} id={route.id} item={route.item} now={now} loading={loading} locate={locate} />}
       {route.name === 'report' && <ReportForm key={`${route.id}-${route.practice}`} snapshot={snapshot} id={route.id} item={route.item} practice={route.practice} onSent={refresh} />}
       {route.name === 'about' && <About item={item} />}
+      {route.name === 'ussd' && <Ussd />}
 
-      {route.name !== 'about' && route.name !== 'report' && <footer className="pad"><a href={href.about}>{ui.aboutLink}</a></footer>}
+      {route.name !== 'about' && route.name !== 'report' && route.name !== 'ussd' && <footer className="pad"><a href={href.about}>{ui.aboutLink}</a></footer>}
     </main>
   )
 }

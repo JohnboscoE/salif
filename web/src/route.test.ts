@@ -21,3 +21,8 @@ test('report form routes', () => {
   expect(parseRoute(href.report('A B', 'misoprostol', true))).toEqual({ name: 'report', id: 'A B', item: 'misoprostol', practice: true })
   expect(parseRoute(href.report('T1', 'misoprostol', false))).toEqual({ name: 'report', id: 'T1', item: 'misoprostol', practice: false })
 })
+
+test('USSD simulator route', () => {
+  expect(parseRoute('#/ussd')).toEqual({ name: 'ussd' })
+  expect(parseRoute(href.ussd)).toEqual({ name: 'ussd' })
+})

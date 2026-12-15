@@ -86,3 +86,12 @@ footer a { display: inline-flex; min-height: 48px; align-items: center; font-wei
 .problem { background: var(--warn-bg); color: var(--warn); padding: 10px 12px; font-weight: 700; border-radius: 6px; }
 .done { display: grid; gap: 14px; }
 .done-title { font-size: 20px; font-weight: 800; }
+
+/* USSD simulator: a plain phone screen and keypad. */
+.phone { margin: 16px; padding: 14px; border: 3px solid var(--ink); border-radius: 18px; display: grid; gap: 12px; }
+.phone-screen { margin: 0; min-height: 190px; padding: 12px; background: #e9efe4; color: #102010; border-radius: 6px; font: 16px/1.35 ui-monospace, 'Courier New', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.phone-form { display: grid; gap: 10px; }
+.phone-form input { min-height: 48px; font: inherit; font-size: 20px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 6px; }
+.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.keys button { min-height: 48px; font: inherit; font-size: 20px; font-weight: 700; border: 2px solid var(--faded); border-radius: 8px; background: #fff; color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

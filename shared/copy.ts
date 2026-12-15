@@ -42,6 +42,17 @@ export const apiError = {
 } as const
 export type ApiErrorCode = keyof typeof apiError
 
+/** USSD menu text. Every reply must stay within 182 characters. */
+export const ussdText = {
+  whichMedicine: 'Salif: which medicine?',
+  whichWard: 'Which ward?',
+  whichClinic: 'Which clinic?',
+  wardUnknown: 'Ward not recorded',
+  more: '0 More',
+  notOnList: 'Sorry, that choice is not on the list. Please try again.',
+  failed: 'Sorry, Salif is not working right now. Please try again later.',
+} as const
+
 /** Screen text for the web app. */
 export const ui = {
   findTitle: 'Check before you travel',
@@ -97,6 +108,14 @@ export const ui = {
   backToClinic: 'Back to the clinic',
   notSentOffline: "Not sent. You're offline.",
   notSentServer: 'Not sent. Something went wrong on the server. Try again in a minute.',
+  ussdTitle: 'USSD simulator',
+  ussdLabel: 'Simulator. This is not a live phone code.',
+  ussdIntro: 'This is how Salif works on a phone without data: one short menu at a time.',
+  ussdReply: 'Your answer',
+  ussdSend: 'Send',
+  ussdRestart: 'Start again',
+  ussdLink: 'Try the USSD simulator (for phones without data)',
+  ussdOffline: "Couldn't reach Salif. Check your connection and start again.",
   demoBanner: 'Demo data. Test clinics and made-up reports.',
   credit: 'Clinic names and locations: GRID3 Nigeria Health Facilities, version 4.0 (October 2026). Some locations are approximate.',
   creditLink: 'GRID3',

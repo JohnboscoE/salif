@@ -10,6 +10,7 @@ export function About({ item }: { item: string }) {
       </header>
       <div className="pad prose">
         {ui.aboutBody.map((p) => <p key={p}>{p}</p>)}
+        <p><a href={href.ussd}>{ui.ussdLink}</a></p>
         <p className="small">{ui.credit} <a href="https://grid3.org">{ui.creditLink}</a>.</p>
       </div>
     </>
