@@ -85,3 +85,13 @@ test('a blocked or corrupt store does not crash', async () => {
   const wrongShape = memoryStore({ 'salif.snapshot': '{"generated_at":"x"}' })
   expect((await loadSnapshot(failFetch, wrongShape, new Date(GEN))).snapshot.facilities).toHaveLength(65)
 })
+
+test('the demo flag from the server is kept, also offline', async () => {
+  const store = memoryStore()
+  const demoFetch = (async (url: string) => String(url).includes('/api/facilities')
+    ? json({ generated_at: GEN, facilities: [T1], items: [{ id: 'oxytocin', name: 'Oxytocin' }], demo: true })
+    : json({ generated_at: GEN, statuses: [] })) as unknown as typeof fetch
+  expect((await loadSnapshot(demoFetch, store, new Date(GEN))).snapshot.demo).toBe(true)
+  expect((await loadSnapshot(failFetch, store, new Date(GEN))).snapshot.demo).toBe(true)
+  expect((await loadSnapshot(okFetch(), memoryStore(), new Date(GEN))).snapshot.demo).toBeFalsy()
+})

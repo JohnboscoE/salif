@@ -41,6 +41,12 @@ export function Clinic({ snapshot, id, item, now, loading, locate }: Props) {
         })}
       </ul>
       <p className="small pad">{ui.ownReports}</p>
+      <div className="staff">
+        <p className="name">{ui.workHere}</p>
+        <a className="button" href={href.report(f.id, item, false)}>{ui.updateStock}</a>
+        <a className="quiet" href={href.report(f.id, item, true)}>{ui.tryIt}</a>
+        <p className="small">{ui.tryItHint}</p>
+      </div>
     </>
   )
 }

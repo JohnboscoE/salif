@@ -4,12 +4,14 @@ import { gzipSync } from 'node:zlib'
 import { createApp, fail } from './app.ts'
 import { openDb } from './db.ts'
 
+// --demo serves .data-demo/ (filled by scripts/demo.ts) and marks every screen as demo data.
+if (process.argv.includes('--demo')) process.env.SALIF_DEMO = '1'
 try { process.loadEnvFile('.env') } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e }
 
 const MAX_BODY = 10 * 1024
 const port = Number(process.env.PORT ?? 3000)
 const db = await openDb()
-const app = createApp({ db })
+const app = createApp({ db, demo: process.env.SALIF_DEMO === '1' })
 
 async function readBody(req: IncomingMessage): Promise<Buffer | 'too_large'> {
   const chunks: Buffer[] = []

@@ -1,6 +1,6 @@
 # Salif API
 
-All endpoints are `GET`, return JSON, and send `Cache-Control: no-store`. Times are UTC ISO 8601; `generated_at` is the server's clock when the answer was made, so the app can recalculate ages later on the phone.
+All endpoints except `POST /api/reports` are `GET`. All return JSON, and send `Cache-Control: no-store`. Times are UTC ISO 8601; `generated_at` is the server's clock when the answer was made, so the app can recalculate ages later on the phone.
 
 Every `text` field is the same sentence the app and USSD show, made by `describeStatus` in `shared/freshness.ts`. It says "reported", never "confirmed".
 
@@ -76,6 +76,31 @@ The latest report for each clinic and medicine. Both parameters are optional.
 }
 ```
 
+## `POST /api/reports`
+
+Clinic staff send their clinic's stock with the code the Salif team gave the clinic. Body (JSON, at most 10 KB):
+
+```json
+{ "facility_id": "SN_…", "code": "ABCD-EFGH", "states": { "oxytocin": "in_stock", "misoprostol": "out" } }
+```
+
+- `states` holds one or more of the 8 medicines, each `in_stock`, `low` or `out`. Medicines not sent are left as they were. One bad value rejects the whole report.
+- The code is checked without regard to case, spaces or the hyphen. Only a salted scrypt hash is stored, and the code is never logged.
+- The server sets the report time; any time in the body is ignored. Reports are saved as `staff_reported`.
+- **Practice mode:** `"practice": true` with the code `PRACTICE` and any listed clinic runs every check and saves nothing, so anyone can try the form on the live site:
+
+```json
+{"saved":0,"practice":true}
+```
+
+Limits, stored in the database so they hold across every running copy of the API: 60 code checks a minute for the whole server; 5 wrong codes per address and clinic in 15 minutes; 6 accepted reports per clinic in 24 hours. Past a limit the answer is 429 `too_many`.
+
+A wrong code, another clinic's code, a turned-off code and an unknown clinic all get the same answer:
+
+```json
+{"error":{"code":"bad_code","message":"That code doesn't match this clinic."}}
+```
+
 ## Errors
 
 ```json
@@ -89,7 +114,10 @@ The latest report for each clinic and medicine. Both parameters are optional.
 
 | Code | HTTP |
 |---|---|
+| `invalid_report` | 400 |
+| `bad_code` | 401 |
 | `unknown_facility`, `unknown_item`, `not_found` | 404 |
 | `method_not_allowed` | 405 |
 | `too_large` (body over 10 KB) | 413 |
+| `too_many` | 429 |
 | `server_error` (the database message is logged, never returned) | 500 |

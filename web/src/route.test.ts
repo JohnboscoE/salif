@@ -14,3 +14,10 @@ test('links round-trip', () => {
   expect(parseRoute(href.clinic('A B', 'amoxicillin'))).toEqual({ name: 'clinic', id: 'A B', item: 'amoxicillin' })
   expect(parseRoute(href.about)).toEqual({ name: 'about' })
 })
+
+test('report form routes', () => {
+  expect(parseRoute('#/report/T1?item=ors_zinc')).toEqual({ name: 'report', id: 'T1', item: 'ors_zinc', practice: false })
+  expect(parseRoute('#/report/T1?practice=1')).toEqual({ name: 'report', id: 'T1', item: 'oxytocin', practice: true })
+  expect(parseRoute(href.report('A B', 'misoprostol', true))).toEqual({ name: 'report', id: 'A B', item: 'misoprostol', practice: true })
+  expect(parseRoute(href.report('T1', 'misoprostol', false))).toEqual({ name: 'report', id: 'T1', item: 'misoprostol', practice: false })
+})

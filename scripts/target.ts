@@ -20,3 +20,6 @@ export async function openTarget(): Promise<Db> {
   }
   return openDb({ remote: true })
 }
+
+/** The first argument that is not a --flag. */
+export const positional = () => args.find((a) => !a.startsWith('--'))

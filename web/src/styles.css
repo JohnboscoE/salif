@@ -67,3 +67,22 @@ footer { border-top: 1px solid var(--rule); margin-top: 8px; }
 footer a { display: inline-flex; min-height: 48px; align-items: center; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Clinic staff box and the report form. */
+.button { min-height: 48px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-weight: 700; text-decoration: none; width: 100%; }
+.button:disabled { opacity: 0.7; }
+.quiet { min-height: 48px; display: inline-flex; align-items: center; font-weight: 700; }
+.staff { margin: 0 16px 16px; padding: 14px; border: 2px solid var(--ink); border-radius: 6px; display: grid; gap: 8px; }
+.banner.demo { background: #fff2a8; color: #3d3000; text-align: center; position: sticky; top: 0; z-index: 1; }
+.choice { border: 0; border-bottom: 1px solid var(--rule); margin: 0; padding: 12px 16px; display: grid; gap: 8px; }
+.choice legend { padding: 0; margin-bottom: 8px; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.choices button { min-height: 48px; padding: 4px; border: 2px solid var(--faded); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.2; }
+.choices button[aria-pressed='true'] { color: #fff; border-color: var(--ink); background: var(--ink); }
+.choices .pick-low[aria-pressed='true'] { background: var(--low); border-color: var(--low); }
+.choices .pick-out[aria-pressed='true'] { background: var(--out); border-color: var(--out); }
+.send { display: grid; gap: 8px; }
+.send input { min-height: 48px; font: inherit; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; padding: 0 12px; border: 2px solid var(--ink); border-radius: 6px; color: var(--ink); }
+.problem { background: var(--warn-bg); color: var(--warn); padding: 10px 12px; font-weight: 700; border-radius: 6px; }
+.done { display: grid; gap: 14px; }
+.done-title { font-size: 20px; font-weight: 800; }

@@ -13,6 +13,8 @@ export interface Snapshot {
   items: Item[]
   /** null: the reports could not be loaded (never the same as "No report yet"). */
   statuses: StatusEntry[] | null
+  /** Set when the server runs on demo data (SALIF_DEMO=1); every screen then says so. */
+  demo?: boolean
 }
 export interface Loaded { snapshot: Snapshot; offline: boolean; clockWrong: boolean }
 
@@ -83,7 +85,7 @@ const getJson = (fetcher: typeof fetch, url: string) => attempt(fetcher, url).ca
 export async function loadSnapshot(fetcher: typeof fetch, store: Storage | null, deviceNow: Date): Promise<Loaded> {
   try {
     const [f, s] = await Promise.all([getJson(fetcher, '/api/facilities'), getJson(fetcher, '/api/status')])
-    const snapshot = { generated_at: s?.generated_at, facilities: f?.facilities, items: f?.items, statuses: s?.statuses }
+    const snapshot: Snapshot = { generated_at: s?.generated_at, facilities: f?.facilities, items: f?.items, statuses: s?.statuses, ...(f?.demo === true ? { demo: true } : {}) }
     if (!valid(snapshot) || snapshot.statuses === null) throw new Error('unexpected reply')
     try { store?.setItem(KEY, JSON.stringify(snapshot)) } catch { /* full or blocked: still show it */ }
     return { snapshot: restate(snapshot, deviceNow), offline: false, clockWrong: clockWrong(deviceNow, snapshot) }
