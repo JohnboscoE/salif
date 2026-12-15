@@ -1,0 +1,69 @@
+/* Design: docs/design.md. The clinic's stock card: navy ink stamps that fade with age, and a 7-day bar. */
+:root {
+  --ink: #14306e; --muted: #3d4a6b; --low: #7a4a00; --out: #a4161a;
+  --faded: #6f7c9c; --track: #e8ecf3; --rule: #d6e4f5; --paper: #ffffff;
+  --old: #4a5160; --old-bg: #eef1f6; --warn: #5c3300; --warn-bg: #fff4e5;
+  color-scheme: light;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; }
+main { max-width: 560px; margin: 0 auto; }
+a { color: var(--ink); }
+:focus-visible { outline: 3px solid #e8a400; outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+.pad { padding: 14px 16px; }
+.small { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.note { font-size: 15px; color: var(--muted); }
+.prose p + p { margin-top: 12px; }
+
+.top { background: var(--ink); color: #fff; padding: 14px 16px 18px; display: grid; gap: 6px; }
+.top h1 { font-size: 28px; line-height: 1.1; font-weight: 800; overflow-wrap: anywhere; }
+.top p { color: #e3eaf8; }
+.back { color: #fff; font-weight: 700; min-height: 48px; display: flex; align-items: center; gap: 6px; text-decoration: none; margin-top: -8px; }
+
+.banner { background: var(--warn-bg); color: var(--warn); padding: 10px 16px; font-size: 15px; font-weight: 700; }
+.error { background: var(--warn-bg); color: var(--warn); padding: 14px 16px; display: grid; gap: 10px; }
+.error-title { font-size: 17px; font-weight: 800; }
+.error button { min-height: 48px; border: 2px solid var(--warn); background: transparent; color: var(--warn); border-radius: 6px; font: inherit; font-weight: 700; }
+
+.pick { padding: 16px 16px 8px; display: grid; gap: 10px; }
+.label { font-size: 15px; font-weight: 700; }
+.meds { display: flex; flex-wrap: wrap; gap: 8px; }
+.med { min-height: 48px; padding: 0 14px; border-radius: 24px; border: 2px solid var(--faded); display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: none; }
+.med[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.locate { min-height: 48px; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 6px; font: inherit; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+.group { padding: 18px 16px 8px; font-size: 17px; font-weight: 800; border-bottom: 2px solid var(--ink); }
+.cols { display: flex; justify-content: space-between; padding: 14px 16px 8px; border-bottom: 2px solid var(--ink); font-size: 14px; font-weight: 700; }
+
+/* A row: name and details on the left, the stamp on the right, then the bar and the sentence across. */
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 8px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); min-height: 48px; }
+.row[aria-current] { background: #f4f7fc; }
+.info { display: grid; gap: 3px; }
+.name { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.sub { font-size: 14px; color: var(--muted); }
+.bar, .says { grid-column: 1 / -1; }
+.says { font-size: 15px; line-height: 1.4; }
+
+.stamp { width: 118px; padding: 6px 8px; border-radius: 4px; display: grid; gap: 1px; text-align: center; color: var(--ink); border: 3px solid currentColor; }
+.stamp b { font-size: 15px; font-weight: 800; line-height: 1.2; }
+.stamp-date { font-size: 20px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stamp-fresh { transform: rotate(-2deg); }
+.stamp-fresh.tone-low { color: var(--low); }
+.stamp-fresh.tone-out { color: var(--out); }
+.stamp-stale { border: 3px dashed var(--faded); color: var(--muted); }
+.stamp-history { border: 0; background: var(--old-bg); color: var(--old); }
+.stamp-none { border: 2px dotted var(--faded); color: var(--old); }
+.stamp-error { border: 2px solid var(--warn); background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 700; }
+
+.bar { display: flex; gap: 3px; }
+.bar i { flex: 1; height: 8px; background: var(--track); }
+.bar i.on-fresh { background: var(--ink); }
+.bar i.on-stale { background: var(--faded); }
+
+footer { border-top: 1px solid var(--rule); margin-top: 8px; }
+footer a { display: inline-flex; min-height: 48px; align-items: center; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

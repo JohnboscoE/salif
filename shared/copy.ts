@@ -38,3 +38,43 @@ export const apiError = {
   server_error: 'Something went wrong on the server. Try again in a minute.',
 } as const
 export type ApiErrorCode = keyof typeof apiError
+
+/** Screen text for the web app. */
+export const ui = {
+  findTitle: 'Check before you travel',
+  findIntro: 'What each public clinic in Chikun last reported about its medicines, and when.',
+  chooseMedicine: 'Which medicine?',
+  useLocation: 'Use my location',
+  locating: 'Finding where you are…',
+  locationFailed: 'Showing clinics by ward instead.',
+  locationFar: 'You seem to be outside Chikun. Showing clinics by ward.',
+  straightLine: 'Distances are in a straight line, not by road.',
+  groupInStock: 'Reported in stock in the past 7 days',
+  groupOther: 'Other clinics',
+  wardUnknown: 'Ward not recorded',
+  noneInStock: (medicine: string) => `No clinic has reported ${medicine.toLowerCase()} in stock in the past 7 days.`,
+  approximate: 'approximate location',
+  underKm: 'under 1 km',
+  aboutKm: (n: number) => `about ${n} km`,
+  inStraightLine: (distance: string) => `${distance} in a straight line`,
+  allClinics: 'All clinics',
+  medicine: 'Medicine',
+  lastReport: 'Last report',
+  ownReports: "These are the clinic's own reports. Nobody has checked the shelf. Stock can change the same day.",
+  notConfirmed: 'Not confirmed recently',
+  couldntLoad: "Couldn't load stock reports",
+  loading: 'Loading stock reports…',
+  tryAgain: 'Try again',
+  offline: (when: string) => `You're offline. Showing what was saved on ${when}.`,
+  clockWrong: "Your phone's date looks wrong. Ages may be off.",
+  unknownClinic: 'There is no clinic with that ID.',
+  aboutLink: 'About Salif and its limits',
+  aboutTitle: 'About Salif',
+  aboutBody: [
+    'Salif shows what each public primary health clinic in Chikun Local Government Area, Kaduna State, last reported about 8 essential medicines, and how long ago it reported.',
+    'Reports come from clinic staff, or from phone calls to the clinic. Nobody checks the shelf, and stock can change the same day. An old report is shown with its date so you can judge it yourself.',
+    'Salif does not give medical advice. In an emergency, go to the nearest hospital.',
+  ],
+  credit: 'Clinic names and locations: GRID3 Nigeria Health Facilities, version 4.0 (October 2026). Some locations are approximate.',
+  creditLink: 'GRID3',
+} as const

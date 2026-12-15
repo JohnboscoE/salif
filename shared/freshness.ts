@@ -23,17 +23,30 @@ export function describeStatus(report: Report | null, now: Date): StatusView {
 
   const at = new Date(report.reported_at)
   const freshness = freshnessOf(now.getTime() - at.getTime())
-  const then = lagos(at)
-  const today = lagos(now)
-  const days = Math.max(0, today.day - then.day)
+  const days = ageInDays(report.reported_at, now)
   const when = days === 0 ? copy.today : days === 1 ? copy.yesterday : copy.daysAgo(days)
 
   let text: string
   if (freshness === 'fresh') text = copy.fresh(STATE_LABEL[report.state], when)
   else if (freshness === 'stale') text = copy.stale(STATE_PHRASE[report.state], when)
-  else {
-    const year = then.year === today.year ? '' : ` ${then.year}`
-    text = copy.history(STATE_PHRASE[report.state], `${then.date} ${MONTHS[then.month]}${year}`)
-  }
+  else text = copy.history(STATE_PHRASE[report.state], shortDate(report.reported_at, now))
   return { state: report.state, freshness, reported_at: report.reported_at, source: report.source, text }
+}
+
+/** Whole Lagos calendar days between a report and now; never negative. */
+export function ageInDays(reportedAt: string, now: Date): number {
+  return Math.max(0, lagos(now).day - lagos(new Date(reportedAt)).day)
+}
+
+/** "3 Dec", or "3 Dec 2025" when the year is not the current one. */
+export function shortDate(iso: string, now: Date): string {
+  const d = lagos(new Date(iso))
+  return `${d.date} ${MONTHS[d.month]}${d.year === lagos(now).year ? '' : ` ${d.year}`}`
+}
+
+/** "17 Dec, 11:05" in Lagos time. */
+export function dateTime(iso: string): string {
+  const t = new Date(new Date(iso).getTime() + LAGOS_OFFSET)
+  const hh = String(t.getUTCHours()).padStart(2, '0'), mm = String(t.getUTCMinutes()).padStart(2, '0')
+  return `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}, ${hh}:${mm}`
 }
