@@ -9,12 +9,12 @@ A report is shown as the clinic reported it. Nobody checks the shelf, and stock 
 Salif does not give medical advice. In an emergency, go to the nearest hospital.
 
 - **Live, real clinics:** https://salif-xi.vercel.app. The front page explains Salif with a short animation; the app itself is at https://salif-xi.vercel.app/app/
-- **Demo for judges:** https://salif-demo.vercel.app. Two made-up clinics, labelled "Demo data" on every screen. The code for Test Clinic A is `TEST-2345`; it works only on the demo site.
+- **Demo for judges:** https://salif-demo.vercel.app. Two made-up clinics, labelled "Demo data" on every screen. The code for Sample Clinic North is `TEST-2345`; it works only on the demo site.
 - **Write-up:** [`docs/write-up.md`](docs/write-up.md)
 
 | Find a clinic | A clinic's stock card | USSD simulator |
 |---|---|---|
-| ![Find screen, demo data](docs/screens/find.png) | ![Test Clinic A, demo data](docs/screens/clinic.png) | ![USSD simulator](docs/screens/ussd.png) |
+| ![Find screen, demo data](docs/screens/find.png) | ![Sample Clinic North, demo data](docs/screens/clinic.png) | ![USSD simulator](docs/screens/ussd.png) |
 
 Screenshots are from the demo site.
 
@@ -26,10 +26,10 @@ Start on the front page, https://salif-xi.vercel.app: a 30-second animation show
 
 **On the demo site** (https://salif-demo.vercel.app/app/, made-up clinics and reports):
 
-1. **Every report shows its age.** Oxytocin is selected. Test Clinic A reported it in stock 2 hours ago: a sharp stamp. Test Clinic B reported it running low 4 days ago: the stamp is faded and says "may have changed". The bar under each row fills as a report gets older.
-2. **Old reports are never shown as current.** Choose Tetanus vaccine: Test Clinic A's report is 12 days old, so it only shows its date, under "Not confirmed recently". Choose Paracetamol: Test Clinic A says "No report yet".
-3. **One clinic's stock card.** Tap Test Clinic A to see all 8 medicines, each with its own age.
-4. **Send a report as clinic staff.** On Test Clinic A, tap "Update stock", enter the code `TEST-2345`, mark a medicine and send. The new stamp lands on the card at once. Try a wrong code too: it is refused. The demo resets itself now and then, so your report may be gone later.
+1. **Every report shows its age.** Oxytocin is selected. Sample Clinic North reported it in stock 2 hours ago: a sharp stamp. Sample Clinic South reported it running low 4 days ago: the stamp is faded and says "may have changed". The bar under each row fills as a report gets older.
+2. **Old reports are never shown as current.** Choose Tetanus vaccine: Sample Clinic North's report is 12 days old, so it only shows its date, under "Not confirmed recently". Choose Paracetamol: Sample Clinic North says "No report yet".
+3. **One clinic's stock card.** Tap Sample Clinic North to see all 8 medicines, each with its own age.
+4. **Send a report as clinic staff.** On Sample Clinic North, tap "Update stock", enter the code `TEST-2345`, mark a medicine and send. The new stamp lands on the card at once. Try a wrong code too: it is refused. The demo resets itself now and then, so your report may be gone later.
 5. **Phones without data.** Tap "About Salif and its limits", then "Try the USSD simulator". It's labelled as a simulator: Salif has no live phone code.
 6. **Offline.** Load the site, then turn off your connection and reload. Salif still opens and says when its saved copy is from.
 
@@ -37,7 +37,7 @@ Start on the front page, https://salif-xi.vercel.app: a 30-second animation show
 
 - Stock comes only from clinics that agreed by phone to be published. A clinic without a report says "No report yet"; that is the real state, not an error.
 - To see the staff form without changing anything, open any clinic and tap "Try it". It runs in practice mode with the code `PRACTICE`, and nothing is saved.
-- Demo codes don't work here, and the test clinics don't exist here.
+- Demo codes don't work here, and the sample clinics don't exist here.
 
 **The code:** every rule above has automated tests. GitHub runs them on every change: the Tests badge at the top links to the latest run. To run them yourself: `npm install` then `npm test` (instructions below). Design decisions are in [`docs/architecture.md`](docs/architecture.md) and [`docs/design.md`](docs/design.md).
 

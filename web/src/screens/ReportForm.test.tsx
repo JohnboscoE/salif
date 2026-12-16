@@ -6,7 +6,7 @@ import { ReportForm } from './ReportForm.tsx'
 
 const snap = (demo: boolean): Snapshot => ({
   generated_at: '2026-12-18T09:00:00Z', items: ITEMS, statuses: [], demo,
-  facilities: [{ id: 'DEMO_A', name: 'Test Clinic A', ward: 'Test Ward', type: 'Clinic', lat: 10.46, lng: 7.64, location_approximate: false }],
+  facilities: [{ id: 'DEMO_A', name: 'Sample Clinic North', ward: 'Sample ward', type: 'Clinic', lat: 10.46, lng: 7.64, location_approximate: false }],
 } as Snapshot)
 const form = (demo: boolean) => renderToStaticMarkup(<ReportForm snapshot={snap(demo)} id="DEMO_A" item="oxytocin" practice={false} onSent={() => {}} />)
 

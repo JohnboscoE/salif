@@ -14,7 +14,7 @@ const db = await openDb()
 try {
   const { reports } = await seedDemo(db, new Date())
   console.log(`Demo database ready in .data-demo: 2 test clinics, ${reports} made-up reports.`)
-  console.log(`Demo code for Test Clinic A: ${DEMO_CODE}`)
+  console.log(`Demo code for Sample Clinic North: ${DEMO_CODE}`)
   console.log('Serve it with: npm run dev:demo (then npm run dev:web)')
 } finally {
   await db.close()

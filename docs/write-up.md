@@ -1,6 +1,6 @@
 # Salif: check before you travel
 
-**Track:** Social impact · **Live app (real clinics):** https://salif-xi.vercel.app · **Demo for judges:** https://salif-demo.vercel.app (code for Test Clinic A: `TEST-2345`) · **Code:** https://github.com/JohnboscoE/salif
+**Track:** Social impact · **Live app (real clinics):** https://salif-xi.vercel.app · **Demo for judges:** https://salif-demo.vercel.app (code for Sample Clinic North: `TEST-2345`) · **Code:** https://github.com/JohnboscoE/salif
 
 > Numbers marked ⟦like this⟧ come from `npx tsx scripts/call-stats.ts` on the day of submission. No other figure in this write-up comes from my calls.
 
