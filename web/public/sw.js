@@ -1,11 +1,11 @@
 // Keeps the app itself on the phone so it opens with no connection.
 // Data is never touched here: /api/* goes straight to the network, and web/src/snapshot.ts keeps its own saved copy.
-const CACHE = 'salif-shell-v1'
+const CACHE = 'salif-shell-v2'
 const PAGE_TIMEOUT_MS = 3000
 
 const assetsIn = (html) => [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1])
 
-/** Saves the page and exactly the scripts and styles it uses, and drops older ones. */
+/** Saves the app page (/app/) and exactly the scripts and styles it uses, and drops older ones. The landing page is not kept. */
 async function keepPage(response) {
   const html = await response.clone().text()
   const cache = await caches.open(CACHE)
@@ -13,7 +13,7 @@ async function keepPage(response) {
   await Promise.all(assets.map(async (url) => {
     if (!(await cache.match(url))) await cache.add(url)
   }))
-  await cache.put('/', response)
+  await cache.put('/app/', response)
   for (const req of await cache.keys()) {
     const path = new URL(req.url).pathname
     if (path.startsWith('/assets/') && !assets.includes(path)) await cache.delete(req)
@@ -22,7 +22,7 @@ async function keepPage(response) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const res = await fetch('/', { cache: 'no-store' })
+    const res = await fetch('/app/', { cache: 'no-store' })
     if (res.ok) await keepPage(res)
     await self.skipWaiting()
   })())
@@ -52,10 +52,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const res = await withTimeout(fetch(req), PAGE_TIMEOUT_MS)
-        if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) event.waitUntil(keepPage(res.clone()))
+        if (res.ok && url.pathname === '/app/' && (res.headers.get('content-type') || '').includes('text/html')) event.waitUntil(keepPage(res.clone()))
         return res
       } catch {
-        return (await caches.match('/')) || new Response('Salif is offline and has not been saved on this phone yet.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+        // With no connection, any page opens the saved app: it works offline, the landing page doesn't.
+        return (await caches.match('/app/')) || new Response('Salif is offline and has not been saved on this phone yet.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
       }
     })())
     return

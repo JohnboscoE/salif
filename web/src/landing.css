@@ -1,0 +1,174 @@
+/* Landing page. Same ink, stamps and age bar as the app (docs/design.md); system fonts only. */
+:root {
+  --ink: #14306e; --muted: #3d4a6b; --low: #7a4a00; --out: #a4161a;
+  --faded: #6f7c9c; --track: #e8ecf3; --rule: #d6e4f5; --paper: #ffffff;
+  --old: #4a5160; --old-bg: #eef1f6; --on-ink: #e3eaf8; --frame: #2a4a8c; --focus: #ffd166;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; }
+a { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hero :focus-visible { outline-color: var(--focus); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--paper); padding: 10px 14px; z-index: 2; }
+.skip:focus { top: 8px; }
+
+/* Hero */
+.hero { background: var(--ink); color: #fff; }
+.hero-in { max-width: 1040px; margin: 0 auto; padding: 20px 16px 36px; }
+.brand { display: inline-block; margin: 0 0 18px; padding: 2px 10px; border: 3px solid #fff; border-radius: 4px; font-weight: 800; font-size: 18px; transform: rotate(-2deg); }
+h1 { margin: 0 0 12px; font-size: clamp(34px, 9vw, 52px); line-height: 1.04; font-weight: 800; letter-spacing: -0.5px; }
+.lead { margin: 0 0 22px; color: var(--on-ink); font-size: 18px; max-width: 32em; }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 12px; }
+.btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 800; font-size: 18px; text-decoration: none; }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-quiet { color: #fff; font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; }
+.fine { margin: 0; color: var(--on-ink); font-size: 15px; }
+
+/* The film */
+.film { margin-top: 32px; }
+.phone { width: 276px; margin: 0 auto; padding: 10px; border-radius: 30px; background: var(--frame); }
+.screen { position: relative; height: 430px; overflow: hidden; border-radius: 20px; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.35; }
+.sc { position: absolute; inset: 0; padding: 14px; opacity: 0; visibility: hidden; transition: opacity 350ms ease, visibility 0s linear 350ms; }
+.film[data-scene="1"] .sc1, .film[data-scene="2"] .sc2, .film[data-scene="3"] .sc3, .film[data-scene="4"] .sc4, .film[data-scene="5"] .sc5 { opacity: 1; visibility: visible; transition: opacity 350ms ease; }
+.tag { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.mini-top { margin: -14px -14px 12px; padding: 12px 14px; background: var(--ink); color: #fff; font-weight: 800; font-size: 15px; }
+.mini-top small { display: block; font-weight: 400; color: var(--on-ink); font-size: 13px; }
+
+/* Stamps, as in the app, sized for the small screen */
+.stamp { display: inline-grid; gap: 1px; min-width: 6.4rem; padding: 4px 8px; border: 3px solid currentColor; border-radius: 4px; text-align: center; color: var(--ink); background: var(--paper); }
+.stamp b { font-size: 13px; font-weight: 800; line-height: 1.2; }
+.stamp-date { font-size: 17px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stamp-fresh { transform: rotate(-2deg); }
+.tone-out { color: var(--out); }
+.stamp-stale { border-style: dashed; border-color: var(--faded); color: var(--muted); }
+.stamp-history { border-color: transparent; background: var(--old-bg); color: var(--old); }
+.stamp-none { border: 2px dotted var(--faded); color: var(--old); }
+.press { opacity: 0; transform: scale(1.6) rotate(-8deg); transition: opacity 120ms ease, transform 380ms cubic-bezier(0.2, 0.9, 0.25, 1.12); }
+.bar { display: flex; gap: 3px; }
+.bar i { flex: 1; height: 8px; background: var(--track); }
+
+/* 1. The walk */
+.trip { display: block; width: 100%; height: 340px; }
+.road { fill: none; stroke: var(--rule); stroke-width: 5; stroke-dasharray: 2 8; stroke-linecap: round; }
+.walked { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.film[data-scene="1"]:not([data-step="0"]) .walked { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s ease-in-out; }
+.home, .clinic rect { fill: var(--ink); }
+.cross { fill: #fff; }
+.out-stamp { position: absolute; left: 16px; top: 52px; }
+.film[data-scene="1"][data-step="2"] .out-stamp { opacity: 1; transform: rotate(-4deg); }
+
+/* 2. Check first */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pill { padding: 5px 11px; border: 2px solid var(--faded); border-radius: 20px; font-weight: 700; font-size: 13px; transition: background 200ms, color 200ms, border-color 200ms; }
+.film[data-scene="2"]:not([data-step="0"]) .pick { background: var(--ink); border-color: var(--ink); color: #fff; }
+.film[data-scene="2"][data-step="1"] .pick { animation: tap 600ms ease-out; }
+@keyframes tap { 0% { box-shadow: 0 0 0 0 rgba(20, 48, 110, 0.45); } 100% { box-shadow: 0 0 0 14px rgba(20, 48, 110, 0); } }
+.mrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--rule); opacity: 0; transform: translateY(8px); transition: opacity 300ms, transform 300ms; }
+.mname { font-weight: 700; font-size: 15px; }
+.mname small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.film[data-scene="2"][data-step="2"] .mrow { opacity: 1; transform: none; }
+.film[data-scene="2"][data-step="2"] .r2 { transition-delay: 150ms; }
+.film[data-scene="2"][data-step="2"] .r3 { transition-delay: 300ms; }
+
+/* 3. Every report shows its age */
+.film .sc3 .t0, .film .sc3 .t1, .film .sc3 .t2 { display: none; }
+.film[data-step="0"] .sc3 .t0, .film[data-step="1"] .sc3 .t1, .film[data-step="2"] .sc3 .t2 { display: inline; }
+.sc3, .sc5 { display: flex; flex-direction: column; }
+.sc5 .tag { margin-bottom: auto; }
+.sc5 .ussd-in { margin-bottom: auto; }
+.sc5 .u1 { margin-bottom: auto; }
+.clock { margin: 4px 0 0; text-align: right; }
+.big { margin: auto 0; }
+.clock span { padding: 6px 12px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 800; font-size: 16px; }
+.big { display: grid; gap: 14px; justify-items: start; }
+.bname { margin: 0; font-size: 20px; font-weight: 800; }
+.bname small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.age-stamp { min-width: 8rem; padding: 6px 10px; transition: transform 500ms ease, color 500ms, border-color 500ms, background 500ms; }
+.age-stamp b { font-size: 15px; }
+.age-stamp .stamp-date { font-size: 21px; }
+.film[data-step="0"] .age-stamp { transform: rotate(-2deg); }
+.film[data-step="1"] .age-stamp { border-style: dashed; border-color: var(--faded); color: var(--muted); }
+.film[data-step="2"] .age-stamp { border-color: transparent; background: var(--old-bg); color: var(--old); }
+.age-bar { width: 100%; }
+.age-bar i { transition: background 300ms; }
+.age-bar i:nth-child(2) { transition-delay: 150ms; } .age-bar i:nth-child(3) { transition-delay: 300ms; } .age-bar i:nth-child(4) { transition-delay: 450ms; }
+.film[data-scene="3"][data-step="0"] .age-bar i:nth-child(1) { background: var(--ink); }
+.film[data-scene="3"][data-step="1"] .age-bar i:nth-child(-n+4) { background: var(--faded); }
+.says { margin: 0; font-size: 15px; font-weight: 700; min-height: 3.2em; }
+
+/* 4. Staff update it */
+.flabel { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.code { margin: 0 0 12px; padding: 8px 10px; border: 2px solid var(--faded); border-radius: 4px; font-size: 17px; letter-spacing: 1px; }
+.code span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; }
+.film[data-scene="4"] .code span { width: 6.5em; animation: type 1100ms steps(9) both; }
+@keyframes type { from { width: 0; } to { width: 6.5em; } }
+.choices { display: flex; gap: 6px; margin: 0 0 14px; }
+.choice { padding: 7px 8px; border: 2px solid var(--faded); border-radius: 4px; font-weight: 700; font-size: 13px; transition: background 200ms, color 200ms, border-color 200ms; }
+.film[data-scene="4"]:not([data-step="0"]) .yes { background: var(--ink); border-color: var(--ink); color: #fff; }
+.send { margin: 0; padding: 11px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 800; text-align: center; transition: transform 120ms, opacity 300ms; }
+.film[data-scene="4"][data-step="2"] .send { transform: scale(0.95); }
+.film[data-scene="4"][data-step="3"] .send { opacity: 0.35; }
+.landed-row { position: absolute; left: 14px; right: 14px; bottom: 18px; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--rule); opacity: 0; transition: opacity 200ms; }
+.film[data-scene="4"][data-step="3"] .landed-row { opacity: 1; }
+.film[data-scene="4"][data-step="3"] .new-stamp { opacity: 1; transform: rotate(-2deg); transition-delay: 150ms; }
+
+/* 5. USSD */
+.sc5 { background: var(--old-bg); }
+.ussd { margin: 0 0 10px; padding: 12px; border-radius: 6px; background: var(--paper); border: 2px solid var(--faded); font-family: inherit; font-size: 15px; line-height: 1.4; white-space: pre-wrap; transition: opacity 250ms; }
+.ussd-in { margin: 0 0 10px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); min-height: 2.4em; font-weight: 800; }
+.ussd-in span { opacity: 0; transition: opacity 150ms; }
+.film[data-scene="5"]:not([data-step="0"]) .ussd-in span { opacity: 1; }
+.u1 { display: none; }
+.film[data-scene="5"][data-step="2"] .u0 { display: none; }
+.film[data-scene="5"][data-step="2"] .u1 { display: block; animation: show 300ms ease both; }
+.film[data-scene="5"][data-step="2"] .ussd-in { display: none; }
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+
+/* Caption and controls */
+.caption { max-width: 30em; margin: 18px auto 0; }
+/* Every caption sits in the same cell, so the box is as tall as the longest and the controls never move. */
+.caps { display: grid; }
+.cap { grid-area: 1 / 1; visibility: hidden; margin: 0; color: var(--on-ink); }
+.cap b { color: #fff; display: block; font-size: 19px; }
+.film[data-scene="1"] [data-cap="1"], .film[data-scene="2"] [data-cap="2"], .film[data-scene="3"] [data-cap="3"],
+.film[data-scene="4"] [data-cap="4"], .film[data-scene="5"] [data-cap="5"] { visibility: visible; }
+.controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.play { min-height: 44px; min-width: 76px; padding: 0 14px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.steps { display: flex; }
+.steps button { width: 40px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.steps button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+.film[data-scene="1"] [data-go="1"]::before, .film[data-scene="2"] [data-go="2"]::before, .film[data-scene="3"] [data-go="3"]::before,
+.film[data-scene="4"] [data-go="4"]::before, .film[data-scene="5"] [data-go="5"]::before { background: #fff; }
+
+/* Below the hero */
+main { max-width: 680px; margin: 0 auto; padding: 8px 16px 24px; }
+.block { padding: 26px 0 6px; }
+.block + .block { border-top: 1px solid var(--rule); }
+h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; font-weight: 800; }
+.block p { margin: 0 0 12px; max-width: 36em; }
+.note { color: var(--muted); font-size: 15px; }
+.legend { list-style: none; margin: 0 0 12px; padding: 0; }
+.legend li { display: grid; grid-template-columns: 7.4rem 1fr; gap: 16px; align-items: center; padding: 12px 0; }
+.legend .stamp { min-width: 0; width: 7.4rem; }
+.legend p { margin: 0; font-size: 16px; }
+.meds { font-weight: 700; }
+.limits b { font-weight: 800; }
+.end { text-align: center; padding: 28px 0 12px; }
+.foot { max-width: 680px; margin: 0 auto; padding: 18px 16px 32px; border-top: 1px solid var(--rule); }
+.foot p { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.foot a { min-height: 44px; display: inline-flex; align-items: center; }
+.foot .small { display: block; font-size: 14px; color: var(--muted); }
+.foot .small a { min-height: 0; display: inline; }
+
+@media (min-width: 880px) {
+  .hero-in { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; padding: 40px 24px 48px; }
+  .film { margin-top: 0; }
+}
+@media (max-width: 380px) {
+  .legend li { grid-template-columns: 1fr; gap: 6px; }
+}
+/* No movement: each scene is shown at its last step, and changes only when someone picks a step. */
+@media (prefers-reduced-motion: reduce) {
+  .film *, .film *::before, .film *::after { transition: none !important; animation: none !important; }
+}

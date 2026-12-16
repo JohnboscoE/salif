@@ -4,14 +4,177 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14306e">
-  <meta name="description" content="Check which public clinics in Chikun, Kaduna State, last reported having the medicine you need, and how long ago.">
-  <title>Salif</title>
+  <meta name="description" content="Salif shows what each public clinic in Chikun, Kaduna State, last reported about 8 essential medicines, and how long ago. Check before you travel.">
+  <title>Salif: check before you travel</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon-192.png">
+  <!-- Old links to app screens (/#/clinic/…) now open the app at /app/. -->
+  <script>if (/^#\//.test(location.hash)) location.replace('/app/' + location.hash)</script>
+  <script type="module" src="/src/landing.ts"></script>
 </head>
 <body>
-  <div id="root"><noscript>Salif needs JavaScript turned on.</noscript></div>
-  <script type="module" src="/src/main.tsx"></script>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <div class="hero-in">
+      <div class="hero-text">
+        <p class="brand">Salif</p>
+        <h1>Check before you travel</h1>
+        <p class="lead">Salif shows what each public clinic in Chikun, Kaduna State, last reported about the medicine you need, and how long ago.</p>
+        <p class="ctas">
+          <a class="btn" href="/app/">Check a clinic</a>
+          <a class="btn-quiet" href="https://salif-demo.vercel.app/app/">Try it with test clinics</a>
+        </p>
+        <p class="fine">Free. No account. Works on a cheap Android phone, even offline.</p>
+      </div>
+
+      <section class="film" id="film" aria-labelledby="film-title" data-scene="3" data-step="0">
+        <h2 id="film-title" class="sr">How Salif works, in five steps</h2>
+        <ol class="sr">
+          <li>A long walk to a clinic can end in "out of stock".</li>
+          <li>Check Salif before you go: pick the medicine and see what each clinic last reported.</li>
+          <li>Every report shows its age. It fades as days pass, and after 7 days only its date is left.</li>
+          <li>Clinic staff send reports with their clinic's own code. Phone calls to clinics add reports too.</li>
+          <li>Phones without data can use a USSD menu. It is a simulator for now.</li>
+        </ol>
+
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+
+            <!-- 1. The problem -->
+            <div class="sc sc1">
+              <p class="tag">Without Salif</p>
+              <svg class="trip" viewBox="0 0 220 230" role="presentation">
+                <path class="road" d="M30 200 C 70 190, 40 140, 100 130 S 170 90, 180 40" />
+                <path class="walked" d="M30 200 C 70 190, 40 140, 100 130 S 170 90, 180 40" pathLength="100" />
+                <g class="home"><rect x="14" y="196" width="32" height="22" rx="2"/><path d="M10 198 L30 180 L50 198 Z"/></g>
+                <g class="clinic"><rect x="160" y="14" width="40" height="30" rx="2"/><path d="M176 22 h8 v6 h6 v8 h-6 v6 h-8 v-6 h-6 v-8 h6 z" class="cross"/></g>
+              </svg>
+              <span class="stamp stamp-fresh tone-out press out-stamp"><b>Oxytocin</b><span class="stamp-date">Out</span></span>
+            </div>
+
+            <!-- 2. Check first -->
+            <div class="sc sc2">
+              <div class="mini-top">Check before you travel</div>
+              <div class="pills">
+                <span class="pill pick">Oxytocin</span><span class="pill">Misoprostol</span><span class="pill">Paracetamol</span>
+              </div>
+              <p class="tag">Example clinics</p>
+              <div class="mrow r1"><span class="mname">Clinic A<small>0.8 km</small></span><span class="stamp stamp-fresh"><b>In stock</b><span class="stamp-date">16 Dec</span></span></div>
+              <div class="mrow r2"><span class="mname">Clinic B<small>2.1 km</small></span><span class="stamp stamp-stale"><b>Running low</b><span class="stamp-date">13 Dec</span></span></div>
+              <div class="mrow r3"><span class="mname">Clinic C<small>3.4 km</small></span><span class="stamp stamp-none"><b>No report yet</b></span></div>
+            </div>
+
+            <!-- 3. Every report shows its age -->
+            <div class="sc sc3">
+              <p class="clock"><span class="t0">16 Dec</span><span class="t1">19 Dec</span><span class="t2">24 Dec</span></p>
+              <div class="big">
+                <p class="bname">Clinic A<small>Oxytocin</small></p>
+                <span class="stamp age-stamp"><b><span class="t0 t1">In stock</span><span class="t2">Not confirmed recently</span></b><span class="stamp-date">16 Dec</span></span>
+                <span class="bar age-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <p class="says"><span class="t0">In stock — reported by the clinic today</span><span class="t1">Reported in stock 3 days ago — may have changed</span><span class="t2">Not confirmed recently. Last reported in stock on 16 Dec</span></p>
+              </div>
+            </div>
+
+            <!-- 4. Staff update it -->
+            <div class="sc sc4">
+              <div class="mini-top">Update stock<small>Clinic A</small></div>
+              <p class="flabel">Clinic code</p>
+              <p class="code"><span>••••-••••</span></p>
+              <p class="flabel">Oxytocin</p>
+              <p class="choices"><span class="choice yes">In stock</span><span class="choice">Running low</span><span class="choice">Out</span></p>
+              <p class="send">Send</p>
+              <div class="landed-row"><span class="mname">Clinic A</span><span class="stamp stamp-fresh press new-stamp"><b>In stock</b><span class="stamp-date">24 Dec</span></span></div>
+            </div>
+
+            <!-- 5. USSD -->
+            <div class="sc sc5">
+              <p class="tag">Simulator. This is not a live phone code.</p>
+              <pre class="ussd u0">Salif: which medicine?
+1 Oxytocin
+2 Magnesium sulphate
+3 Misoprostol
+4 Iron and folic acid
+5 Tetanus vaccine
+…</pre>
+              <p class="ussd-in"><span>1</span></p>
+              <pre class="ussd u1">Which ward?
+1 Chikun
+2 Gwagwada
+3 Kakau
+4 Kujama
+5 Kunai
+…</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="caption">
+          <div class="caps">
+          <p class="cap" data-cap="1"><b>A long walk can end in “out of stock”.</b> Mothers in Chikun have walked more than 17 km to a clinic and found the medicine out.</p>
+          <p class="cap" data-cap="2"><b>Check Salif before you go.</b> Pick the medicine and see what each clinic last reported, nearest first if you share your location.</p>
+          <p class="cap" data-cap="3"><b>Every report shows its age.</b> A new report is a sharp stamp. It fades as days pass, and after 7 days only its date is left.</p>
+          <p class="cap" data-cap="4"><b>Clinic staff keep it up to date.</b> They send reports with their clinic's own code. Phone calls to clinics add reports too.</p>
+          <p class="cap" data-cap="5"><b>No data? Use the USSD menu.</b> The same answers, one short menu at a time. It's a simulator for now: a real phone code takes months to get.</p>
+          </div>
+          <div class="controls">
+            <button type="button" class="play" aria-pressed="false">Pause</button>
+            <span class="steps">
+              <button type="button" data-go="1" aria-label="Step 1 of 5: the problem"></button>
+              <button type="button" data-go="2" aria-label="Step 2 of 5: check first"></button>
+              <button type="button" data-go="3" aria-label="Step 3 of 5: every report shows its age"></button>
+              <button type="button" data-go="4" aria-label="Step 4 of 5: staff update it"></button>
+              <button type="button" data-go="5" aria-label="Step 5 of 5: phones without data"></button>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="block" id="stamps" aria-labelledby="stamps-title">
+      <h2 id="stamps-title">What each stamp means</h2>
+      <ul class="legend">
+        <li><span class="stamp stamp-fresh"><b>In stock</b><span class="stamp-date">16 Dec</span></span>
+          <p><b>Reported in the last 48 hours.</b> The colour and the word say the state: in stock, running low or out.</p></li>
+        <li><span class="stamp stamp-stale"><b>In stock</b><span class="stamp-date">13 Dec</span></span>
+          <p><b>Reported 2 to 7 days ago.</b> Faded and dashed, with "may have changed".</p></li>
+        <li><span class="stamp stamp-history"><b>Not confirmed recently</b><span class="stamp-date">3 Dec</span></span>
+          <p><b>Older than 7 days.</b> Shown only with its date, never as today's stock.</p></li>
+        <li><span class="stamp stamp-none"><b>No report yet</b></span>
+          <p><b>The clinic hasn't reported this medicine.</b></p></li>
+      </ul>
+      <p class="note">If Salif can't load the reports, it says "Couldn't load stock reports", never "No report yet".</p>
+    </section>
+
+    <section class="block" aria-labelledby="from-title">
+      <h2 id="from-title">Where the reports come from</h2>
+      <p>Clinic staff send updates with a code that belongs to their clinic. Reports also come from phone calls to clinics that agreed to have their answers published.</p>
+      <p>Nobody checks the shelf, so Salif always says "reported", and shows every report's age so you can judge it yourself.</p>
+    </section>
+
+    <section class="block" aria-labelledby="covers-title">
+      <h2 id="covers-title">What it covers</h2>
+      <p>The 65 public primary health clinics in Chikun Local Government Area, Kaduna State, and 8 medicines for mothers and children:</p>
+      <p class="meds">Oxytocin, magnesium sulphate, misoprostol, iron and folic acid, tetanus vaccine, ORS and zinc, paracetamol and amoxicillin.</p>
+      <p>It's made for a pregnant woman, the carer of a sick child, or a community health worker deciding which clinic to walk to.</p>
+    </section>
+
+    <section class="block limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What Salif can't do</h2>
+      <p>Stock can change the same day. Salif doesn't give medical advice. <b>In an emergency, go to the nearest hospital.</b></p>
+    </section>
+
+    <section class="block end">
+      <a class="btn btn-ink" href="/app/">Check a clinic</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><a href="https://github.com/JohnboscoE/salif">Code on GitHub</a> <a href="https://github.com/JohnboscoE/salif/blob/build/salif/docs/write-up.md">How it was built</a></p>
+    <p class="small">Clinic list: GRID3 Nigeria Health Facilities v4.0. The 17 km walk: <a href="https://nigeriahealthwatch.com/articles/community-health-watch/kujama-phc-faces-drug-stockouts-and-patient-neglect-amid-renovations/">Nigeria Health Watch, on Kujama Primary Health Centre</a>.</p>
+  </footer>
 </body>
 </html>

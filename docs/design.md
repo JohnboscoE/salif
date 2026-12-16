@@ -77,3 +77,12 @@ Ideas taken from a notification-feed component the developer shared, kept to wha
 
 Checked on 16 Dec 2026 with demo data: 360 px and 1280 px wide, 200% text, keyboard only (every control on all five screens shows the focus ring), and greyscale (every state still reads by its words and its border).
 
+
+## Front page (16 Dec 2026)
+
+The site's front page (`web/index.html`) explains Salif to anyone in about 30 seconds; the app moved to `/app/`. Old links (`/#/clinic/…`) are forwarded there, and the installed app opens there (`start_url`). Offline, any page opens the saved app.
+
+- **The one moving part is a short film in a drawn phone**, made of the app's own stamps and age bar: the long walk that ends in "Out", checking first, a report ageing from sharp to dashed to dated history (16 → 19 → 24 Dec, with the bar filling), staff sending a report with their code, and the USSD menu labelled as a simulator. Clinic names in it are "Clinic A/B/C", marked "Example clinics"; the USSD wards are the real menu's.
+- It has Pause and step buttons, pauses when off screen or in a background tab, and with reduced motion shows a still picture that changes only when a step is picked. Screen readers get the five steps as a list; the drawing is hidden from them.
+- Below it, static: what each stamp means, where reports come from, what Salif covers, what it can't do. Same colours, system fonts, no images or web fonts; about 7.5 KB compressed with its script and styles.
+- Checked at 360 px (no sideways scroll in any scene) and 1280 px (text left, film right).
