@@ -118,3 +118,10 @@ test('opening the app shows what was saved without claiming to be offline before
   expect(start.snapshot.generated_at).toBe(saved.generated_at)
   expect(startingData(null, new Date('2026-12-17T11:00:00Z')).snapshot.statuses).toBeNull()
 })
+
+test('a phone clock set ahead is flagged when online, but an old saved copy is not', async () => {
+  expect((await loadSnapshot(okFetch(), memoryStore(), new Date('2027-01-01T10:00:00Z'))).clockWrong).toBe(true)
+  const store = memoryStore()
+  await loadSnapshot(okFetch(), store, new Date(GEN))
+  expect((await loadSnapshot(failFetch, store, new Date(Date.parse(GEN) + 3 * 86_400_000))).clockWrong).toBe(false)
+})

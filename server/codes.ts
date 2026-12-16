@@ -35,8 +35,12 @@ export async function checkCode(db: Db, facilityId: string, code: string): Promi
   const [row] = await db.query<{ code_hash: string }>(
     `select c.code_hash from report_code c join facility f on f.id = c.facility_id
      where c.facility_id = $1 and c.active and not f.hidden`, [facilityId])
-  return row ? matches(code, row.code_hash) : false
+  if (row) return matches(code, row.code_hash)
+  await matches(code, await dummyHash) // same work as a real check, so the time taken doesn't show which clinics have codes
+  return false
 }
+
+const dummyHash = hashCode(newCode())
 
 /** Gives a clinic a new code, replacing any old one. Returns it; it cannot be shown again. Only the demo passes its own code. */
 export async function setCode(db: Db, facilityId: string, code: string = newCode()): Promise<string> {

@@ -41,7 +41,8 @@ create table if not exists stock_report (
 
 create index if not exists stock_report_latest on stock_report (facility_id, item_id, reported_at desc);
 
--- Code checks, for limits that hold across every running copy of the API. Rows older than 24 hours are deleted.
+-- Code checks, for limits that hold across every running copy of the API. Rows older than 24 hours are deleted
+-- when a report is sent and when stock is read.
 create table if not exists code_attempt (
   at           timestamptz not null,
   facility_id  text not null,

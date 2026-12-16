@@ -147,3 +147,48 @@ test('the stored hash does not contain the code', async () => {
   expect(await hashCode(code)).not.toBe(code_hash)
   expect(await checkCode(db, 'T1', code)).toBe(true)
 })
+
+test('parallel wrong codes cannot get past the 5-wrong-codes limit', async () => {
+  const answers = await Promise.all(Array.from({ length: 10 }, () => post(report({ code: 'AAAA-AAAA' }))))
+  expect(answers.filter((a) => a.status === 401)).toHaveLength(5)
+  expect(answers.filter((a) => a.status === 429)).toHaveLength(5)
+})
+
+test('junk sent for clinics that are not on the list does not use up the server limit', async () => {
+  for (let i = 0; i < 61; i++) expect((await post(report({ facility_id: `NOPE${i}` }), `10.1.${i}.1`)).status).toBe(401)
+  expect((await post(report(), '10.1.99.1')).status).toBe(201)
+})
+
+test('one address cannot use up the whole server limit', async () => {
+  const practice = { facility_id: 'T2', code: 'practice', practice: true, states: { oxytocin: 'low' } }
+  for (let i = 0; i < 20; i++) expect((await post(practice, '10.2.0.1')).status).toBe(201)
+  expect((await post(report(), '10.2.0.1')).status).toBe(429)
+  expect((await post(report(), '10.2.0.2')).status).toBe(201)
+})
+
+test('a clinic with no code takes about as long to answer as one with a code', async () => {
+  const time = async (facility_id: string, ip: string) => { const t = performance.now(); await post(report({ facility_id, code: 'AAAA-AAAA' }), ip); return performance.now() - t }
+  let withCode = 0, without = 0
+  for (let i = 0; i < 3; i++) { withCode += await time('T1', `10.3.${i}.1`); without += await time('T2', `10.3.${i}.2`) }
+  expect(without).toBeGreaterThan(withCode * 0.5)
+})
+
+test('a facility_id with line breaks cannot forge log lines', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  await post(report({ facility_id: 'T1\nReport accepted: facility T2' }))
+  const logged = warn.mock.calls.map((c) => c.join(' '))
+  expect(logged).toHaveLength(1)
+  expect(logged[0]).not.toContain('\n')
+})
+
+test('addresses of code checks are deleted after 24 hours even when no report arrives', async () => {
+  await post(report({ code: 'AAAA-AAAA' }))
+  minutes(24 * 60 + 1)
+  await app(new Request('http://local/api/status'), { ip: '102.89.1.1' })
+  expect(await db.query('select ip from code_attempt')).toEqual([])
+})
+
+test('an oversized USSD request is refused', async () => {
+  const res = await app(new Request('http://local/api/ussd', { method: 'POST', body: 'text=' + '1*'.repeat(6000) }), { ip: '102.89.1.1' })
+  expect(res.status).toBe(413)
+})

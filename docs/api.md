@@ -93,7 +93,7 @@ Clinic staff send their clinic's stock with the code the Salif team gave the cli
 {"saved":0,"practice":true}
 ```
 
-Limits, stored in the database so they hold across every running copy of the API: 60 code checks a minute for the whole server; 5 wrong codes per address and clinic in 15 minutes; 6 accepted reports per clinic in 24 hours. Past a limit the answer is 429 `too_many`.
+Limits, stored in the database so they hold across every running copy of the API: 60 code checks a minute for the whole server, and 20 of those from any one address; 5 wrong codes per address and clinic in 15 minutes; 6 accepted reports per clinic in 24 hours. Past a limit the answer is 429 `too_many`.
 
 A wrong code, another clinic's code, a turned-off code and an unknown clinic all get the same answer:
 

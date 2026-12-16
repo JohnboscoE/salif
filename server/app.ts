@@ -1,6 +1,6 @@
 import { apiError, type ApiErrorCode } from '../shared/copy.ts'
 import type { Db } from './db.ts'
-import { ApiFail, submitReport } from './reports.ts'
+import { ApiFail, forgetOldAttempts, submitReport } from './reports.ts'
 import { getStatuses, listFacilities, listItems, NotFound } from './status.ts'
 import { ussdReply } from './ussd.ts'
 import { ussdText } from '../shared/copy.ts'
@@ -19,16 +19,28 @@ const json = (body: unknown, status = 200) =>
 
 export const fail = (code: ApiErrorCode) => json({ error: { code, message: apiError[code] } }, STATUS[code])
 
-async function readJson(req: Request): Promise<unknown> {
+async function readText(req: Request): Promise<string> {
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) throw new ApiFail('too_large')
   const text = await req.text()
   if (text.length > MAX_BODY) throw new ApiFail('too_large')
+  return text
+}
+
+async function readJson(req: Request): Promise<unknown> {
+  const text = await readText(req)
   try { return JSON.parse(text) } catch { throw new ApiFail('invalid_report') }
 }
 
 type Handler = (req: Request, url: URL, ctx: { ip: string }) => Promise<Response>
 
 export function createApp({ db, now = () => new Date(), demo = false }: AppDeps): App {
+  // Old code checks are also cleared on reads (at most every 10 minutes), so addresses don't outlive 24 hours on a quiet site.
+  let lastSweep = -Infinity
+  const sweep = async (t: Date) => {
+    if (t.getTime() - lastSweep < 10 * 60_000) return
+    lastSweep = t.getTime()
+    await forgetOldAttempts(db, t)
+  }
   const routes: Record<string, { GET?: Handler; POST?: Handler }> = {
     '/api/health': { GET: async () => json({ ok: true }) },
     '/api/facilities': {
@@ -40,6 +52,7 @@ export function createApp({ db, now = () => new Date(), demo = false }: AppDeps)
     '/api/status': {
       GET: async (_req, url) => {
         const t = now()
+        await sweep(t)
         const q = { facility: url.searchParams.get('facility') || undefined, item: url.searchParams.get('item') || undefined }
         return json({ generated_at: t.toISOString(), statuses: await getStatuses(db, q, t) })
       },
@@ -49,9 +62,10 @@ export function createApp({ db, now = () => new Date(), demo = false }: AppDeps)
       POST: async (req) => {
         let reply: string
         try {
-          const text = new URLSearchParams(await req.text()).get('text') ?? ''
+          const text = new URLSearchParams(await readText(req)).get('text') ?? ''
           reply = await ussdReply(db, text.slice(0, 200), now())
         } catch (e) {
+          if (e instanceof ApiFail) return fail(e.code)
           console.error('USSD failed:', e instanceof Error ? e.message : e)
           reply = `END ${ussdText.failed}`
         }

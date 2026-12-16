@@ -13,6 +13,7 @@ const ITEM_IDS = new Set(ITEMS.map((i) => i.id))
 const MINUTE = 60_000
 const LIMITS = {
   serverChecksPerMinute: 60,
+  addressChecksPerMinute: 20,  // so one address can't use up the whole server's share
   wrongCodesPer15Min: 5,     // per address and clinic
   reportsPerDay: 6,          // accepted reports per clinic
 }
@@ -33,6 +34,11 @@ function validate(body: unknown): Valid | null {
   return { facility_id: b.facility_id, code: b.code, states: states as Record<string, string>, practice: b.practice === true }
 }
 
+/** Code checks keep the sender's address for the limits; nothing older than 24 hours is kept. */
+export async function forgetOldAttempts(db: Db, now: Date): Promise<void> {
+  await db.query('delete from code_attempt where at < $1', [new Date(now.getTime() - 24 * 60 * MINUTE).toISOString()])
+}
+
 const count = async (db: Db, sql: string, params: unknown[]) =>
   (await db.query<{ n: number }>(sql, params))[0]?.n ?? 0
 
@@ -44,25 +50,36 @@ export async function submitReport(db: Db, body: unknown, ctx: { ip: string; now
   const r = validate(body)
   const facility = typeof (body as { facility_id?: unknown })?.facility_id === 'string' ? (body as { facility_id: string }).facility_id.slice(0, 64) : '?'
   const reject = (code: ApiErrorCode): never => {
-    console.warn(`Report rejected: facility ${facility}, ${code}`)
+    console.warn(`Report rejected: facility ${JSON.stringify(facility)}, ${code}`)
     throw new ApiFail(code)
   }
   if (!r) return reject('invalid_report')
 
   const now = ctx.now
   const ago = (ms: number) => new Date(now.getTime() - ms).toISOString()
-  await db.query('delete from code_attempt where at < $1', [ago(24 * 60 * MINUTE)])
-  if (await count(db, 'select count(*)::int as n from code_attempt where at > $1', [ago(MINUTE)]) >= LIMITS.serverChecksPerMinute) return reject('too_many')
-  if (await count(db, 'select count(*)::int as n from code_attempt where ip = $1 and facility_id = $2 and not ok and at > $3',
-    [ctx.ip, r.facility_id, ago(15 * MINUTE)]) >= LIMITS.wrongCodesPer15Min) return reject('too_many')
+  // A clinic that isn't on the public list can't be reported for: answer at once, without using up any limit.
+  const [shown] = await db.query('select 1 from facility where id = $1 and not hidden', [r.facility_id])
+  if (!shown) return reject('bad_code')
 
-  let ok: boolean
-  if (r.practice) {
-    const [shown] = await db.query('select 1 from facility where id = $1 and not hidden', [r.facility_id])
-    ok = !!shown && normaliseCode(r.code) === PRACTICE_CODE
-  } else ok = await checkCode(db, r.facility_id, r.code)
-  await db.query('insert into code_attempt (at, facility_id, ip, ok) values ($1, $2, $3, $4)', [now.toISOString(), r.facility_id, ctx.ip, ok])
+  // Count and record in one locked step, so requests sent at the same moment can't all slip under a limit.
+  // The attempt is recorded as wrong until the code is found to match.
+  const over = await db.tx(async (tx) => {
+    await tx.query('select pg_advisory_xact_lock(4207)')
+    await forgetOldAttempts(tx, now)
+    const n = (sql: string, params: unknown[]) => count(tx, sql, params)
+    if (await n('select count(*)::int as n from code_attempt where at > $1', [ago(MINUTE)]) >= LIMITS.serverChecksPerMinute ||
+      await n('select count(*)::int as n from code_attempt where ip = $1 and at > $2', [ctx.ip, ago(MINUTE)]) >= LIMITS.addressChecksPerMinute ||
+      await n('select count(*)::int as n from code_attempt where ip = $1 and facility_id = $2 and not ok and at > $3',
+        [ctx.ip, r.facility_id, ago(15 * MINUTE)]) >= LIMITS.wrongCodesPer15Min) return true
+    await tx.query('insert into code_attempt (at, facility_id, ip, ok) values ($1, $2, $3, false)', [now.toISOString(), r.facility_id, ctx.ip])
+    return false
+  })
+  if (over) return reject('too_many')
+
+  const ok = r.practice ? normaliseCode(r.code) === PRACTICE_CODE : await checkCode(db, r.facility_id, r.code)
   if (!ok) return reject('bad_code')
+  await db.query(`update code_attempt set ok = true where ctid = (select ctid from code_attempt
+    where at = $1 and facility_id = $2 and ip = $3 and not ok limit 1)`, [now.toISOString(), r.facility_id, ctx.ip])
   if (r.practice) return { saved: 0, practice: true }
 
   if (await count(db, `select count(distinct reported_at)::int as n from stock_report

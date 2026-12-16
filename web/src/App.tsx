@@ -10,6 +10,7 @@ import { Find } from './screens/Find.tsx'
 import { ReportForm } from './screens/ReportForm.tsx'
 import { Ussd } from './screens/Ussd.tsx'
 import type { JustSent } from './landed.ts'
+import { latestOnly } from './latest.ts'
 import { effectiveNow, loadSnapshot, restate, startingData, type Loaded } from './snapshot.ts'
 
 export type Locate = { status: 'idle' | 'asking' | 'failed' | 'far' } | { status: 'ok'; origin: Point }
@@ -31,11 +32,16 @@ export function App() {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   const [locate, setLocate] = useState<Locate>({ status: 'idle' })
   const lastFetch = useRef(0)
+  const newest = useRef(latestOnly())
 
   const refresh = useCallback(() => {
     lastFetch.current = Date.now()
     setLoading(true)
-    loadSnapshot(fetch, store, new Date(), DEMO_BUILD).then((r) => { setData(r); setLoading(false); setDeviceNow(new Date()) })
+    const isNewest = newest.current()
+    loadSnapshot(fetch, store, new Date(), DEMO_BUILD).then((r) => {
+      if (!isNewest()) return
+      setData(r); setLoading(false); setDeviceNow(new Date())
+    })
   }, [store])
 
   useEffect(refresh, [refresh])

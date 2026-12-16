@@ -22,7 +22,7 @@ export async function upsertItems(db: Db): Promise<void> {
 }
 
 /** Schema, the 8 medicines, the GRID3 clinic list and the hide list. Safe to run repeatedly; never touches reports. */
-export async function setupDb(db: Db, overrides: Overrides = defaultOverrides): Promise<{ hiddenWithReports: string[] }> {
+export async function setupDb(db: Db, overrides: Overrides = defaultOverrides, opts: { allowHiddenReports?: boolean } = {}): Promise<{ hiddenWithReports: string[] }> {
   await applySchema(db)
   const known = new Set(facilities.map((f) => f.unique_id))
   const unknown = overrides.hide.filter((h) => !known.has(h.id)).map((h) => h.id)
@@ -44,6 +44,11 @@ export async function setupDb(db: Db, overrides: Overrides = defaultOverrides): 
     if (ids.length) await tx.query('update facility set hidden = true where id = any($1)', [ids])
     const rows = await tx.query<{ facility_id: string }>(
       'select distinct facility_id from stock_report where facility_id = any($1) order by facility_id', [ids])
-    return { hiddenWithReports: rows.map((r) => r.facility_id) }
+    const hiddenWithReports = rows.map((r) => r.facility_id)
+    // Thrown inside the transaction, so nothing is applied.
+    if (hiddenWithReports.length && !opts.allowHiddenReports)
+      throw new Error(`These clinics would be hidden but have stock reports, which would no longer be shown: ${hiddenWithReports.join(', ')}. ` +
+        'Nothing was changed. Move the reports to the clinic that stays, or run again with --allow-hidden-reports.')
+    return { hiddenWithReports }
   })
 }

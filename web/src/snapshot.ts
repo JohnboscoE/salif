@@ -49,7 +49,11 @@ export const builtInSnapshot = (deviceNow: Date, demoBuild = false): Snapshot =>
   ...(demoBuild ? { demo: true } : {}),
 })
 
-const clockWrong = (deviceNow: Date, s: Snapshot) => deviceNow.getTime() < Date.parse(s.generated_at) - CLOCK_SLACK_MS
+/** Behind the server's time is always wrong. Ahead can only be told on a fresh load: a saved copy is meant to be older. */
+const clockWrong = (deviceNow: Date, s: Snapshot, fresh = false) => {
+  const gap = deviceNow.getTime() - Date.parse(s.generated_at)
+  return gap < -CLOCK_SLACK_MS || (fresh && gap > CLOCK_SLACK_MS)
+}
 
 function valid(s: unknown): s is Snapshot {
   const x = s as Snapshot
@@ -100,7 +104,7 @@ export async function loadSnapshot(fetcher: typeof fetch, store: Storage | null,
     const snapshot: Snapshot = { generated_at: s?.generated_at, facilities: f?.facilities, items: f?.items, statuses: s?.statuses, ...(f?.demo === true ? { demo: true } : {}) }
     if (!valid(snapshot) || snapshot.statuses === null) throw new Error('unexpected reply')
     try { store?.setItem(KEY, JSON.stringify(snapshot)) } catch { /* full or blocked: still show it */ }
-    return { snapshot: restate(snapshot, deviceNow), offline: false, clockWrong: clockWrong(deviceNow, snapshot) }
+    return { snapshot: restate(snapshot, deviceNow), offline: false, clockWrong: clockWrong(deviceNow, snapshot, true) }
   } catch {
     return readSaved(store, deviceNow) ?? { snapshot: builtInSnapshot(deviceNow, demoBuild), offline: true, clockWrong: false }
   }

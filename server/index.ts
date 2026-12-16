@@ -3,10 +3,12 @@ import { createServer, type IncomingMessage } from 'node:http'
 import { gzipSync } from 'node:zlib'
 import { createApp, fail } from './app.ts'
 import { openDb } from './db.ts'
+import { whichDatabase } from './vercel.ts'
 
 // --demo serves .data-demo/ (filled by scripts/demo.ts) and marks every screen as demo data.
 if (process.argv.includes('--demo')) process.env.SALIF_DEMO = '1'
 try { process.loadEnvFile('.env') } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e }
+whichDatabase(process.env) // throws if demo mode would be served from the live database
 
 const MAX_BODY = 10 * 1024
 const port = Number(process.env.PORT ?? 3000)

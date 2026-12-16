@@ -75,8 +75,12 @@ test('hiding a clinic that has reports is reported', async () => {
   const db = await memoryDb(); await setupDb(db)
   await db.query(
     "insert into stock_report (facility_id, item_id, state, reported_at, source) values ('SN_214265E763', 'oxytocin', 'out', now(), 'phone_reported')")
-  const result = await setupDb(db, { hide: [{ id: 'SN_214265E763', reason: 'test' }] })
-  expect(result.hiddenWithReports).toEqual(['SN_214265E763'])
+  const hide = { hide: [{ id: 'SN_214265E763', reason: 'test' }] }
+  await expect(setupDb(db, hide)).rejects.toThrow(/SN_214265E763.*Nothing was changed/s)
+  const hidden = async () => (await db.query<{ h: boolean }>("select hidden as h from facility where id = 'SN_214265E763'"))[0]!.h
+  expect(await hidden()).toBe(false)
+  expect((await setupDb(db, hide, { allowHiddenReports: true })).hiddenWithReports).toEqual(['SN_214265E763'])
+  expect(await hidden()).toBe(true)
 })
 
 test('an override hides, and removing it unhides', async () => {
