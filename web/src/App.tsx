@@ -9,6 +9,7 @@ import { Clinic } from './screens/Clinic.tsx'
 import { Find } from './screens/Find.tsx'
 import { ReportForm } from './screens/ReportForm.tsx'
 import { Ussd } from './screens/Ussd.tsx'
+import type { JustSent } from './landed.ts'
 import { builtInSnapshot, effectiveNow, loadSnapshot, readSaved, restate, type Loaded } from './snapshot.ts'
 
 export type Locate = { status: 'idle' | 'asking' | 'failed' | 'far' } | { status: 'ok'; origin: Point }
@@ -22,6 +23,7 @@ function storage(): Storage | null {
 export function App() {
   const store = useMemo(storage, [])
   const [deviceNow, setDeviceNow] = useState(() => new Date())
+  const [justSent, setJustSent] = useState<JustSent | null>(null)
   const [data, setData] = useState<Loaded>(() => readSaved(store, new Date()) ?? { snapshot: builtInSnapshot(new Date()), offline: false, clockWrong: false })
   const [loading, setLoading] = useState(true)
   const [route, setRoute] = useState(() => parseRoute(location.hash))
@@ -78,8 +80,8 @@ export function App() {
       )}
 
       {route.name === 'find' && <Find snapshot={snapshot} item={route.item} now={now} loading={loading} locate={locate} onLocate={onLocate} />}
-      {route.name === 'clinic' && <Clinic snapshot={snapshot} id={route.id} item={route.item} now={now} loading={loading} locate={locate} />}
-      {route.name === 'report' && <ReportForm key={`${route.id}-${route.practice}`} snapshot={snapshot} id={route.id} item={route.item} practice={route.practice} onSent={refresh} />}
+      {route.name === 'clinic' && <Clinic snapshot={snapshot} id={route.id} item={route.item} now={now} loading={loading} locate={locate} justSent={justSent} />}
+      {route.name === 'report' && <ReportForm key={`${route.id}-${route.practice}`} snapshot={snapshot} id={route.id} item={route.item} practice={route.practice} onSent={(items) => { setJustSent({ facility: route.id, items, at: Date.now() }); refresh() }} />}
       {route.name === 'about' && <About item={item} />}
       {route.name === 'ussd' && <Ussd />}
 

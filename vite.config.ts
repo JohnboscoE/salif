@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [react()],
   build: { outDir: '../dist', emptyOutDir: true },
   server: { proxy: { '/api': 'http://localhost:3000' } },
-  preview: { proxy: { '/api': 'http://localhost:3000' } },
+  preview: { proxy: { '/api': process.env.SALIF_API ?? 'http://localhost:3000' } },
 })

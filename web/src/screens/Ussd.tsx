@@ -57,7 +57,9 @@ export function Ussd() {
       </header>
       <p className="banner" role="note">{ui.ussdLabel}</p>
       <div className="phone">
-        <pre className="phone-screen" aria-live="polite">{screen || '…'}</pre>
+        <pre className="phone-screen" aria-live="polite" aria-busy={busy}>
+          {busy || !screen ? <span className="dots" role="img" aria-label={ui.ussdWaiting}><i /><i /><i /></span> : screen}
+        </pre>
         <form onSubmit={send} className="phone-form">
           <label htmlFor="ussd-input" className="sr-only">{ui.ussdReply}</label>
           <input id="ussd-input" ref={field} value={input} onChange={(e) => setInput(e.target.value.replace(/[^0-9*#]/g, ''))}

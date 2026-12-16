@@ -28,3 +28,8 @@ test('reports that could not be loaded never read as "No report yet"', () => {
   expect(html).toContain("Couldn't load stock reports")
   expect(html).not.toContain('No report yet')
 })
+
+test('a stamp that has just landed is marked, so it can pulse once', () => {
+  expect(renderToStaticMarkup(<Status view={views.fresh} now={NOW} landed />)).toContain('landed')
+  expect(renderToStaticMarkup(<Status view={views.fresh} now={NOW} />)).not.toContain('landed')
+})

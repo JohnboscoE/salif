@@ -4,9 +4,10 @@ import type { StatusView } from '../../../shared/types.ts'
 
 /**
  * A report as a stamp on the clinic's stock card, the 7-day age bar, and the full sentence.
+ * landed: this phone just sent it; the stamp presses down once (not with reduced motion).
  * Rendered as three siblings so the row's grid can place them. view null = reports could not be loaded.
  */
-export function Status({ view, now }: { view: StatusView | null; now: Date }) {
+export function Status({ view, now, landed = false }: { view: StatusView | null; now: Date; landed?: boolean }) {
   if (!view) return <span className="stamp stamp-error">{ui.couldntLoad}</span>
 
   const kind = view.freshness
@@ -16,7 +17,7 @@ export function Status({ view, now }: { view: StatusView | null; now: Date }) {
 
   return (
     <>
-      <span className={`stamp stamp-${kind} tone-${tone}`}>
+      <span className={`stamp stamp-${kind} tone-${tone}${landed ? ' landed' : ''}`}>
         <b>{label}</b>
         {view.reported_at && <span className="stamp-date">{shortDate(view.reported_at, now)}</span>}
       </span>

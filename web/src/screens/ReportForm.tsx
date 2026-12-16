@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ui } from '../../../shared/copy.ts'
+import { MedIcon } from '../components/MedIcon.tsx'
 import { href } from '../route.ts'
 import { sendReport, type ReportBody, type SendResult } from '../send.ts'
 import type { Snapshot } from '../snapshot.ts'
@@ -7,7 +8,7 @@ import type { Snapshot } from '../snapshot.ts'
 type FormState = 'in_stock' | 'low' | 'out'
 const CHOICES: FormState[] = ['in_stock', 'low', 'out']
 
-interface Props { snapshot: Snapshot; id: string; item: string; practice: boolean; onSent: () => void }
+interface Props { snapshot: Snapshot; id: string; item: string; practice: boolean; onSent: (items: string[]) => void }
 
 export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
   const [states, setStates] = useState<Record<string, FormState>>({})
@@ -15,6 +16,9 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState<SendResult | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
+  const doneRef = useRef<HTMLDivElement>(null)
+  const done = result?.ok ? result : null
+  useEffect(() => { if (done) doneRef.current?.focus() }, [done])
   const f = snapshot.facilities.find((x) => x.id === id)
 
   const back = (
@@ -44,20 +48,8 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
     if (r.ok) {
       setResult(r)
       setCode('')
-      if (!r.practice) onSent()
+      if (!r.practice) onSent(Object.keys(states))
     } else setProblem(r.message) // the choices stay filled in
-  }
-
-  if (result?.ok) {
-    return (
-      <>
-        <header className="top">{back}<h1>{f.name}</h1></header>
-        <div className="pad done" role="status">
-          <p className="done-title">{result.practice ? ui.sentPractice : ui.sent(result.saved)}</p>
-          <a className="button" href={href.clinic(id, item)}>{ui.backToClinic}</a>
-        </div>
-      </>
-    )
   }
 
   return (
@@ -72,8 +64,8 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
       <form className="report" onSubmit={submit} noValidate>
         <p className="pad note">{ui.formIntro}</p>
         {snapshot.items.map((it) => (
-          <fieldset key={it.id} className="choice">
-            <legend className="name">{it.name}</legend>
+          <fieldset key={it.id} className="choice" disabled={!!done}>
+            <legend className="name with-tile"><MedIcon item={it.id} />{it.name}</legend>
             <div className="choices">
               {CHOICES.map((s) => (
                 <button key={s} type="button" className={`pick-${s}`} aria-pressed={states[it.id] === s} onClick={() => toggle(it.id, s)}>
@@ -84,6 +76,17 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
           </fieldset>
         ))}
 
+        {done ? (
+          // The result takes the Send button's place, under the choices that were sent.
+          <div className="pad done" role="status" tabIndex={-1} ref={doneRef}>
+            <p className="done-title">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+              {done.practice ? ui.sentPracticeTitle : ui.sentTitle}
+            </p>
+            <p>{done.practice ? ui.sentPractice : ui.sent(done.saved)}</p>
+            <a className="button" href={href.clinic(id, item)}>{ui.backToClinic}</a>
+          </div>
+        ) : (
         <div className="pad send">
           <label htmlFor="code" className="name">{ui.codeLabel}</label>
           <p id="code-hint" className="small">{practice ? ui.practiceHint : ui.codeHint}</p>
@@ -92,6 +95,7 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
           {problem && <p className="problem" role="alert">{problem}</p>}
           <button type="submit" className="button" disabled={sending}>{sending ? ui.sending : ui.send}</button>
         </div>
+        )}
       </form>
     </>
   )
