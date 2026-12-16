@@ -36,4 +36,4 @@ Clinic names and locations: GRID3 Nigeria Health Facilities, version 4.0 (Octobe
 
 ## Licence
 
-MIT
+MIT. See [LICENSE](LICENSE).
