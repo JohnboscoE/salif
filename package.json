@@ -6,7 +6,7 @@
   "description": "Check whether a Chikun LGA clinic has reported having a medicine, and how long ago, before you travel.",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "dev:api": "tsx watch server/index.ts",
