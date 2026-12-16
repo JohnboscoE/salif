@@ -1,5 +1,6 @@
 import { describeStatus } from '../../shared/freshness.ts'
 import type { Facility, StatusEntry } from '../../shared/types.ts'
+import { DEMO_FACILITIES } from '../../shared/demo.ts'
 import { builtInSnapshot, effectiveNow, loadSnapshot, restate, startingData, type Snapshot } from './snapshot.ts'
 
 const T1: Facility = { id: 'T1', name: 'Test Clinic A', ward: 'Test Ward', type: 'Clinic', lat: 10.46, lng: 7.64, location_approximate: false }
@@ -98,14 +99,14 @@ test('the demo flag from the server is kept, also offline', async () => {
 
 test('a demo build starts with the two test clinics and the demo banner, never the real list', async () => {
   const at = new Date('2026-12-18T09:00:00Z')
-  const demo = builtInSnapshot(at, true)
+  const demo = builtInSnapshot(at, DEMO_FACILITIES)
   expect(demo.facilities.map((f) => f.id)).toEqual(['DEMO_A', 'DEMO_B'])
   expect(demo.demo).toBe(true)
   const live = builtInSnapshot(at)
   expect(live.demo).toBeUndefined()
   expect(live.facilities.length).toBe(65)
   const down = (() => Promise.reject(new Error('down'))) as unknown as typeof fetch
-  const r = await loadSnapshot(down, null, at, true)
+  const r = await loadSnapshot(down, null, at, DEMO_FACILITIES)
   expect(r.snapshot.facilities.map((f) => f.id)).toEqual(['DEMO_A', 'DEMO_B'])
 })
 
@@ -124,4 +125,10 @@ test('a phone clock set ahead is flagged when online, but an old saved copy is n
   const store = memoryStore()
   await loadSnapshot(okFetch(), store, new Date(GEN))
   expect((await loadSnapshot(failFetch, store, new Date(Date.parse(GEN) + 3 * 86_400_000))).clockWrong).toBe(false)
+})
+
+test('the live app\'s code does not carry the made-up demo clinics', async () => {
+  const { readFileSync } = await import('node:fs')
+  expect(readFileSync('web/src/snapshot.ts', 'utf8')).not.toContain('shared/demo')
+  expect(readFileSync('web/src/App.tsx', 'utf8')).toMatch(/import\.meta\.env\.VITE_SALIF_DEMO === '1' \? DEMO_FACILITIES/)
 })

@@ -10,14 +10,15 @@ import { Find } from './screens/Find.tsx'
 import { ReportForm } from './screens/ReportForm.tsx'
 import { Ussd } from './screens/Ussd.tsx'
 import type { JustSent } from './landed.ts'
+import { DEMO_FACILITIES } from '../../shared/demo.ts'
 import { latestOnly } from './latest.ts'
 import { effectiveNow, loadSnapshot, restate, startingData, type Loaded } from './snapshot.ts'
 
 export type Locate = { status: 'idle' | 'asking' | 'failed' | 'far' } | { status: 'ok'; origin: Point }
 
 const REFETCH_MS = 60_000
-/** Set at build time on the demo site only. */
-const DEMO_BUILD = import.meta.env.VITE_SALIF_DEMO === '1'
+/** The test clinics, only in the demo site's build: VITE_SALIF_DEMO is fixed at build time, so the live build drops them. */
+const DEMO_BUILD = import.meta.env.VITE_SALIF_DEMO === '1' ? DEMO_FACILITIES : undefined
 
 function storage(): Storage | null {
   try { return window.localStorage } catch { return null }
