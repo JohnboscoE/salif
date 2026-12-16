@@ -10,11 +10,13 @@ import { Find } from './screens/Find.tsx'
 import { ReportForm } from './screens/ReportForm.tsx'
 import { Ussd } from './screens/Ussd.tsx'
 import type { JustSent } from './landed.ts'
-import { builtInSnapshot, effectiveNow, loadSnapshot, readSaved, restate, type Loaded } from './snapshot.ts'
+import { effectiveNow, loadSnapshot, restate, startingData, type Loaded } from './snapshot.ts'
 
 export type Locate = { status: 'idle' | 'asking' | 'failed' | 'far' } | { status: 'ok'; origin: Point }
 
 const REFETCH_MS = 60_000
+/** Set at build time on the demo site only. */
+const DEMO_BUILD = import.meta.env.VITE_SALIF_DEMO === '1'
 
 function storage(): Storage | null {
   try { return window.localStorage } catch { return null }
@@ -24,7 +26,7 @@ export function App() {
   const store = useMemo(storage, [])
   const [deviceNow, setDeviceNow] = useState(() => new Date())
   const [justSent, setJustSent] = useState<JustSent | null>(null)
-  const [data, setData] = useState<Loaded>(() => readSaved(store, new Date()) ?? { snapshot: builtInSnapshot(new Date()), offline: false, clockWrong: false })
+  const [data, setData] = useState<Loaded>(() => startingData(store, new Date(), DEMO_BUILD))
   const [loading, setLoading] = useState(true)
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   const [locate, setLocate] = useState<Locate>({ status: 'idle' })
@@ -33,7 +35,7 @@ export function App() {
   const refresh = useCallback(() => {
     lastFetch.current = Date.now()
     setLoading(true)
-    loadSnapshot(fetch, store, new Date()).then((r) => { setData(r); setLoading(false); setDeviceNow(new Date()) })
+    loadSnapshot(fetch, store, new Date(), DEMO_BUILD).then((r) => { setData(r); setLoading(false); setDeviceNow(new Date()) })
   }, [store])
 
   useEffect(refresh, [refresh])
@@ -81,7 +83,7 @@ export function App() {
 
       {route.name === 'find' && <Find snapshot={snapshot} item={route.item} now={now} loading={loading} locate={locate} onLocate={onLocate} />}
       {route.name === 'clinic' && <Clinic snapshot={snapshot} id={route.id} item={route.item} now={now} loading={loading} locate={locate} justSent={justSent} />}
-      {route.name === 'report' && <ReportForm key={`${route.id}-${route.practice}`} snapshot={snapshot} id={route.id} item={route.item} practice={route.practice} onSent={(items) => { setJustSent({ facility: route.id, items, at: Date.now() }); refresh() }} />}
+      {route.name === 'report' && <ReportForm key={`${route.id}-${route.practice}`} snapshot={snapshot} id={route.id} item={route.item} practice={route.practice} loading={loading} onSent={(items) => { setJustSent({ facility: route.id, items, at: Date.now() }); refresh() }} />}
       {route.name === 'about' && <About item={item} />}
       {route.name === 'ussd' && <Ussd />}
 

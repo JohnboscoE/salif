@@ -15,7 +15,8 @@ const NO_REPORT = describeStatus(null, new Date(0))
 export function Clinic({ snapshot, id, item, now, loading, locate, justSent }: Props) {
   const back = <a className="back" href={href.find(item)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{ui.allClinics}</a>
   const f = snapshot.facilities.find((x) => x.id === id)
-  if (!f) return <header className="top">{back}<h1>{ui.unknownClinic}</h1></header>
+  // Not in the list yet: it may arrive with the reports (the demo's test clinics, or one added since this build).
+  if (!f) return <header className="top">{back}<h1>{loading ? ui.loading : ui.unknownClinic}</h1></header>
 
   const km = locate.status === 'ok' ? distanceKm(locate.origin, f) : null
   const where = [f.ward, km !== null ? ui.inStraightLine(formatDistance(km)) : null, f.location_approximate ? ui.approximate : null].filter(Boolean).join('. ')

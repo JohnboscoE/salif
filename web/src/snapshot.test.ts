@@ -1,6 +1,6 @@
 import { describeStatus } from '../../shared/freshness.ts'
 import type { Facility, StatusEntry } from '../../shared/types.ts'
-import { effectiveNow, loadSnapshot, restate, type Snapshot } from './snapshot.ts'
+import { builtInSnapshot, effectiveNow, loadSnapshot, restate, startingData, type Snapshot } from './snapshot.ts'
 
 const T1: Facility = { id: 'T1', name: 'Test Clinic A', ward: 'Test Ward', type: 'Clinic', lat: 10.46, lng: 7.64, location_approximate: false }
 const GEN = '2026-12-17T10:00:00.000Z'
@@ -94,4 +94,27 @@ test('the demo flag from the server is kept, also offline', async () => {
   expect((await loadSnapshot(demoFetch, store, new Date(GEN))).snapshot.demo).toBe(true)
   expect((await loadSnapshot(failFetch, store, new Date(GEN))).snapshot.demo).toBe(true)
   expect((await loadSnapshot(okFetch(), memoryStore(), new Date(GEN))).snapshot.demo).toBeFalsy()
+})
+
+test('a demo build starts with the two test clinics and the demo banner, never the real list', async () => {
+  const at = new Date('2026-12-18T09:00:00Z')
+  const demo = builtInSnapshot(at, true)
+  expect(demo.facilities.map((f) => f.id)).toEqual(['DEMO_A', 'DEMO_B'])
+  expect(demo.demo).toBe(true)
+  const live = builtInSnapshot(at)
+  expect(live.demo).toBeUndefined()
+  expect(live.facilities.length).toBe(65)
+  const down = (() => Promise.reject(new Error('down'))) as unknown as typeof fetch
+  const r = await loadSnapshot(down, null, at, true)
+  expect(r.snapshot.facilities.map((f) => f.id)).toEqual(['DEMO_A', 'DEMO_B'])
+})
+
+test('opening the app shows what was saved without claiming to be offline before the first fetch', () => {
+  const store = memoryStore()
+  const saved: Snapshot = { generated_at: '2026-12-17T10:00:00Z', facilities: [], items: [], statuses: [] }
+  store.setItem('salif.snapshot', JSON.stringify(saved))
+  const start = startingData(store, new Date('2026-12-17T11:00:00Z'))
+  expect(start.offline).toBe(false)
+  expect(start.snapshot.generated_at).toBe(saved.generated_at)
+  expect(startingData(null, new Date('2026-12-17T11:00:00Z')).snapshot.statuses).toBeNull()
 })

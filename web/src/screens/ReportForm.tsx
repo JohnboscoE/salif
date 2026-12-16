@@ -9,9 +9,9 @@ import type { Snapshot } from '../snapshot.ts'
 type FormState = 'in_stock' | 'low' | 'out'
 const CHOICES: FormState[] = ['in_stock', 'low', 'out']
 
-interface Props { snapshot: Snapshot; id: string; item: string; practice: boolean; onSent: (items: string[]) => void }
+interface Props { snapshot: Snapshot; id: string; item: string; practice: boolean; onSent: (items: string[]) => void; loading?: boolean }
 
-export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
+export function ReportForm({ snapshot, id, item, practice, onSent, loading = false }: Props) {
   const [states, setStates] = useState<Record<string, FormState>>({})
   const [code, setCode] = useState('')
   const [sending, setSending] = useState(false)
@@ -28,7 +28,7 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
       {ui.backToClinic}
     </a>
   )
-  if (!f) return <header className="top">{back}<h1>{ui.unknownClinic}</h1></header>
+  if (!f) return <header className="top">{back}<h1>{loading ? ui.loading : ui.unknownClinic}</h1></header>
 
   const toggle = (itemId: string, s: FormState) =>
     setStates((prev) => {

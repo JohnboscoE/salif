@@ -37,8 +37,18 @@ export function databaseHost(url: string): string {
   try { return new URL(url).host } catch { return '(unreadable URL)' }
 }
 
+/**
+ * Neon closes idle connections and suspends compute. pg reports that as an 'error' on the pool; with no
+ * listener Node would crash the function, so log it and let the pool open a fresh connection next time.
+ */
+export function makePool(connectionString: string): pg.Pool {
+  const pool = new pg.Pool({ connectionString, max: 1, idleTimeoutMillis: 10_000 })
+  pool.on('error', (e) => console.error('Database connection dropped:', e.message))
+  return pool
+}
+
 function pgDb(connectionString: string): Db {
-  const pool = new pg.Pool({ connectionString, max: 1 })
+  const pool = makePool(connectionString)
   const wrap = (q: { query: pg.Pool['query'] }): Omit<Db, 'tx' | 'close'> => ({
     query: async <T>(sql: string, params?: unknown[]) => normalise<T>((await q.query(sql, params)).rows),
     exec: async (sql: string) => { await q.query(sql) },

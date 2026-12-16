@@ -1,6 +1,6 @@
 // Two made-up clinics, made-up reports and the published demo code: for the demo site and the video.
 // Never run against the real or live database: callers make sure of that (scripts/demo.ts, api/index.ts).
-import { DEMO_CODE } from '../shared/demo.ts'
+import { DEMO_CODE, DEMO_FACILITIES } from '../shared/demo.ts'
 import { setCode } from './codes.ts'
 import type { Db } from './db.ts'
 import { applySchema, upsertItems } from './seed.ts'
@@ -25,10 +25,9 @@ export async function seedDemo(db: Db, now: Date): Promise<{ reports: number }> 
   await db.exec('drop table if exists code_attempt, report_code, stock_report, item, facility cascade')
   await applySchema(db)
   await upsertItems(db)
-  await db.query(
-    `insert into facility (id, name, lga, state, ward, type, lat, lng, source) values
-     ('DEMO_A', 'Test Clinic A', 'Chikun', 'Kaduna', 'Test Ward', 'Clinic', 10.46, 7.64, 'manual'),
-     ('DEMO_B', 'Test Clinic B', 'Chikun', 'Kaduna', 'Test Ward', 'Clinic', 10.45, 7.45, 'manual')`)
+  for (const f of DEMO_FACILITIES)
+    await db.query(`insert into facility (id, name, lga, state, ward, type, lat, lng, source) values ($1, $2, 'Chikun', 'Kaduna', $3, $4, $5, $6, 'manual')`,
+      [f.id, f.name, f.ward, f.type, f.lat, f.lng])
   for (const [f, item, state, hours, source] of REPORTS)
     await db.query(`insert into stock_report (facility_id, item_id, state, reported_at, source, reporter_label) values ($1, $2, $3, $4, $5, 'demo')`,
       [f, item, state, new Date(now.getTime() - hours * HOUR).toISOString(), source])

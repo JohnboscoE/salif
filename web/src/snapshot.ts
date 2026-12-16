@@ -2,6 +2,7 @@
 // still works offline. Every status sentence is rebuilt from its report time whenever it is shown.
 import raw from '../../server/data/facilities.json' with { type: 'json' }
 import overrides from '../../server/data/overrides.json' with { type: 'json' }
+import { DEMO_FACILITIES } from '../../shared/demo.ts'
 import { builtInFacilities } from '../../shared/facilities.ts'
 import { describeStatus } from '../../shared/freshness.ts'
 import { ITEMS } from '../../shared/items.ts'
@@ -39,11 +40,13 @@ export function restate(s: Snapshot, deviceNow: Date): Snapshot {
   }
 }
 
-export const builtInSnapshot = (deviceNow: Date): Snapshot => ({
+/** The list built into the app. A demo build (VITE_SALIF_DEMO=1) carries the test clinics instead, so the demo site never shows real ones. */
+export const builtInSnapshot = (deviceNow: Date, demoBuild = false): Snapshot => ({
   generated_at: deviceNow.toISOString(),
-  facilities: builtInFacilities(raw, overrides.hide),
+  facilities: demoBuild ? DEMO_FACILITIES : builtInFacilities(raw, overrides.hide),
   items: ITEMS,
   statuses: null,
+  ...(demoBuild ? { demo: true } : {}),
 })
 
 const clockWrong = (deviceNow: Date, s: Snapshot) => deviceNow.getTime() < Date.parse(s.generated_at) - CLOCK_SLACK_MS
@@ -61,6 +64,15 @@ export function readSaved(store: Storage | null, deviceNow: Date): Loaded | null
     if (valid(s)) return { snapshot: restate(s, deviceNow), offline: true, clockWrong: clockWrong(deviceNow, s) }
   } catch { /* corrupt or blocked storage: treat as nothing saved */ }
   return null
+}
+
+/**
+ * What the app shows the moment it opens, before the first fetch: the saved copy, else the built-in list.
+ * Not marked offline: that is only known once the fetch fails (loadSnapshot says so then).
+ */
+export function startingData(store: Storage | null, deviceNow: Date, demoBuild = false): Loaded {
+  const saved = readSaved(store, deviceNow)
+  return saved ? { ...saved, offline: false } : { snapshot: builtInSnapshot(deviceNow, demoBuild), offline: false, clockWrong: false }
 }
 
 async function attempt(fetcher: typeof fetch, url: string): Promise<any> {
@@ -82,7 +94,7 @@ async function attempt(fetcher: typeof fetch, url: string): Promise<any> {
 const getJson = (fetcher: typeof fetch, url: string) => attempt(fetcher, url).catch(() => attempt(fetcher, url))
 
 /** Fresh data if the API answers; otherwise the saved copy; otherwise the clinic list built into the app. */
-export async function loadSnapshot(fetcher: typeof fetch, store: Storage | null, deviceNow: Date): Promise<Loaded> {
+export async function loadSnapshot(fetcher: typeof fetch, store: Storage | null, deviceNow: Date, demoBuild = false): Promise<Loaded> {
   try {
     const [f, s] = await Promise.all([getJson(fetcher, '/api/facilities'), getJson(fetcher, '/api/status')])
     const snapshot: Snapshot = { generated_at: s?.generated_at, facilities: f?.facilities, items: f?.items, statuses: s?.statuses, ...(f?.demo === true ? { demo: true } : {}) }
@@ -90,6 +102,6 @@ export async function loadSnapshot(fetcher: typeof fetch, store: Storage | null,
     try { store?.setItem(KEY, JSON.stringify(snapshot)) } catch { /* full or blocked: still show it */ }
     return { snapshot: restate(snapshot, deviceNow), offline: false, clockWrong: clockWrong(deviceNow, snapshot) }
   } catch {
-    return readSaved(store, deviceNow) ?? { snapshot: builtInSnapshot(deviceNow), offline: true, clockWrong: false }
+    return readSaved(store, deviceNow) ?? { snapshot: builtInSnapshot(deviceNow, demoBuild), offline: true, clockWrong: false }
   }
 }

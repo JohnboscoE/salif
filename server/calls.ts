@@ -10,7 +10,6 @@ export interface CallRow {
   called_at: Date
   outcome: string
   role: string
-  ok_to_publish: boolean
   /** The clinic's answer to "may we publish?": yes, no, or not asked on this call. */
   permission: 'yes' | 'no' | null
   states: Record<string, State>
@@ -97,17 +96,24 @@ export function parseCallLog(csv: string, now: Date): CallRow[] {
       const s = STATE_OF[v]
       if (s) states[id] = s
     }
-    rows.push({ line, facility_id, called_at, outcome, role: get('role_of_person'), ok_to_publish: permission === 'yes', permission, states })
+    rows.push({ line, facility_id, called_at, outcome, role: get('role_of_person'), permission, states })
   }
   return rows
 }
 
-/** Calls whose answers may be published: answered, permission given, and not taken back on a later call. */
+/**
+ * Calls whose answers may be published: answered, with permission on that call or a blank that follows an
+ * earlier yes (a follow-up call doesn't ask again), and not taken back by a later no.
+ */
 function publishable(rows: CallRow[]): CallRow[] {
-  const lastAnswer = new Map<string, CallRow>()
-  for (const r of [...rows].sort((a, b) => a.called_at.getTime() - b.called_at.getTime()))
-    if (r.permission) lastAnswer.set(r.facility_id, r)
-  return rows.filter((r) => r.outcome === 'answered' && r.ok_to_publish && lastAnswer.get(r.facility_id)?.permission === 'yes')
+  const answerSoFar = new Map<string, 'yes' | 'no'>()
+  const allowed = new Set<CallRow>()
+  for (const r of [...rows].sort((a, b) => a.called_at.getTime() - b.called_at.getTime())) {
+    if (r.permission) answerSoFar.set(r.facility_id, r.permission)
+    if (r.outcome === 'answered' && answerSoFar.get(r.facility_id) === 'yes') allowed.add(r)
+  }
+  // answerSoFar now holds each clinic's latest answer: a later no withdraws every earlier call.
+  return rows.filter((r) => allowed.has(r) && answerSoFar.get(r.facility_id) === 'yes')
 }
 
 export async function importCalls(db: Db, rows: CallRow[], opts: { allowEmpty?: boolean } = {}): Promise<{ reports: number; facilities: number }> {

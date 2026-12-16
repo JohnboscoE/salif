@@ -125,3 +125,25 @@ test('stats use each clinic\'s latest publishable call', () => {
   ), NOW)
   expect(callStats(rows).out.oxytocin).toEqual({ out: 0, asked: 1 })
 })
+
+test('a follow-up call with permission left blank keeps the clinic\'s earlier yes', async () => {
+  const only = (s: string) => [s, '', '', '', '', '', '', '']
+  const rows = parseCallLog(log(
+    line({ at: '2026-12-15 10:00', meds: only('in') }),
+    line({ at: '2026-12-17 10:00', publish: '', meds: only('out') }),
+  ), NOW)
+  await importCalls(db, rows)
+  const latest = await db.query<{ state: string }>(`select state from stock_report where item_id = 'oxytocin' order by reported_at desc limit 1`)
+  expect(latest[0]?.state).toBe('out')
+  expect(callStats(rows).out.oxytocin).toEqual({ out: 1, asked: 1 })
+})
+
+test('a call with permission blank before any yes is not published', async () => {
+  const only = (s: string) => [s, '', '', '', '', '', '', '']
+  const rows = parseCallLog(log(
+    line({ at: '2026-12-15 10:00', publish: '', meds: only('out') }),
+    line({ at: '2026-12-17 10:00', meds: only('in') }),
+  ), NOW)
+  await importCalls(db, rows)
+  expect((await reports()).map((r) => r.state)).toEqual(['in_stock'])
+})
