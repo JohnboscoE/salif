@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ui } from '../../../shared/copy.ts'
+import { DEMO_CODE } from '../../../shared/demo.ts'
 import { MedIcon } from '../components/MedIcon.tsx'
 import { href } from '../route.ts'
 import { sendReport, type ReportBody, type SendResult } from '../send.ts'
@@ -90,6 +91,7 @@ export function ReportForm({ snapshot, id, item, practice, onSent }: Props) {
         <div className="pad send">
           <label htmlFor="code" className="name">{ui.codeLabel}</label>
           <p id="code-hint" className="small">{practice ? ui.practiceHint : ui.codeHint}</p>
+          {snapshot.demo && !practice && <p className="small"><b>{ui.demoCode(DEMO_CODE)}</b></p>}
           <input id="code" name="code" value={code} onChange={(e) => setCode(e.target.value)} aria-describedby="code-hint"
             autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={32} required />
           {problem && <p className="problem" role="alert">{problem}</p>}

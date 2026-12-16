@@ -1,4 +1,4 @@
-import { clientIp, restorePath } from './vercel.ts'
+import { clientIp, restorePath, whichDatabase } from './vercel.ts'
 
 test('a rewritten request gets its original API path back', () => {
   const req = restorePath(new Request('https://salif.example/api?__path=status&facility=T1'))
@@ -21,4 +21,13 @@ test('the path cannot escape /api', () => {
 test('client IP is the first x-forwarded-for value', () => {
   expect(clientIp(new Request('https://x/api', { headers: { 'x-forwarded-for': '102.89.1.2, 10.0.0.1' } }))).toBe('102.89.1.2')
   expect(clientIp(new Request('https://x/api'))).toBe('unknown')
+})
+
+test('on Vercel the database is live or demo, never both, and never a guess', () => {
+  expect(whichDatabase({ VERCEL: '1', SALIF_LIVE: '1', DATABASE_URL: 'postgres://x' })).toBe('live')
+  expect(whichDatabase({ VERCEL: '1', SALIF_DEMO: '1' })).toBe('demo')
+  expect(() => whichDatabase({ VERCEL: '1', SALIF_DEMO: '1', SALIF_LIVE: '1', DATABASE_URL: 'postgres://x' })).toThrow(/demo/i)
+  expect(() => whichDatabase({ VERCEL: '1', SALIF_DEMO: '1', DATABASE_URL: 'postgres://x' })).toThrow(/demo/i)
+  expect(() => whichDatabase({ VERCEL: '1' })).toThrow(/SALIF_LIVE/)
+  expect(whichDatabase({})).toBe('local')
 })

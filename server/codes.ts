@@ -38,11 +38,10 @@ export async function checkCode(db: Db, facilityId: string, code: string): Promi
   return row ? matches(code, row.code_hash) : false
 }
 
-/** Gives a clinic a new code, replacing any old one. Returns it; it cannot be shown again. */
-export async function setCode(db: Db, facilityId: string): Promise<string> {
+/** Gives a clinic a new code, replacing any old one. Returns it; it cannot be shown again. Only the demo passes its own code. */
+export async function setCode(db: Db, facilityId: string, code: string = newCode()): Promise<string> {
   const [f] = await db.query('select 1 from facility where id = $1', [facilityId])
   if (!f) throw new Error(`${facilityId} is not in the clinic list`)
-  const code = newCode()
   await db.query(
     `insert into report_code (facility_id, code_hash, active) values ($1, $2, true)
      on conflict (facility_id) do update set code_hash = excluded.code_hash, active = true`,
