@@ -1,5 +1,7 @@
 # Salif
 
+[![Tests](https://github.com/JohnboscoE/salif/actions/workflows/test.yml/badge.svg?branch=build%2Fsalif)](https://github.com/JohnboscoE/salif/actions/workflows/test.yml)
+
 Check before you travel. Salif shows which public primary health clinics in Chikun Local Government Area, Kaduna State, Nigeria, last reported having 8 essential medicines, and how long ago each report was made.
 
 A report is shown as the clinic reported it. Nobody checks the shelf, and stock can change the same day, so every status carries its age: under 48 hours is fresh, 48 hours to 7 days may have changed, and anything older is shown only as dated history. A clinic that has never reported says "No report yet". If reports cannot be loaded, the app says "Couldn't load stock reports" instead, and never confuses the two.
@@ -35,7 +37,7 @@ Use a phone, or a narrow browser window. Nothing to install.
 - To see the staff form without changing anything, open any clinic and tap "Try it". It runs in practice mode with the code `PRACTICE`, and nothing is saved.
 - Demo codes don't work here, and the test clinics don't exist here.
 
-**The code:** every rule above has automated tests. Run `npm install` then `npm test` (instructions below). Design decisions are in [`docs/architecture.md`](docs/architecture.md) and [`docs/design.md`](docs/design.md).
+**The code:** every rule above has automated tests. GitHub runs them on every change: the Tests badge at the top links to the latest run. To run them yourself: `npm install` then `npm test` (instructions below). Design decisions are in [`docs/architecture.md`](docs/architecture.md) and [`docs/design.md`](docs/design.md).
 
 ## Run it locally
 
