@@ -120,7 +120,7 @@ export const ui = {
   ussdLink: 'Try the USSD simulator (for phones without data)',
   ussdOffline: "Couldn't reach Salif. Check your connection and start again.",
   demoCode: (code: string) => `Demo site: the code for Sample Clinic North is ${code}.`,
-  demoBanner: 'Demo data. Test clinics and made-up reports.',
+  demoBanner: 'Demo data. Sample clinics and made-up reports.',
   credit: 'Clinic names and locations: GRID3 Nigeria Health Facilities, version 4.0 (October 2026). Some locations are approximate.',
   creditLink: 'GRID3',
 } as const
