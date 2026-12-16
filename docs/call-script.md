@@ -53,6 +53,23 @@ If no, log `ok_to_publish` as `no`. **Don't publish that clinic's answers**, and
 
 Also ask the clinic's `question_to_settle` from the call list, if it has one.
 
+### 4. A code to update Salif themselves
+
+Only if they said **yes** in step 2, and only to the officer-in-charge (or someone they name). Only on a number from an official source: check `where_number_came_from` in the call list. If someone else answered, ask when the officer-in-charge is in and call back.
+
+> Would you like to update Salif yourselves, without waiting for my call? I can give the clinic a private code. Anyone at the clinic who has it can open Salif on a phone and change what it shows for your clinic. It only works for your clinic.
+
+If yes:
+
+1. Run `npx tsx scripts/make-code.ts <facility_id> --remote --yes`. The `facility_id` is in the call list. The code is shown once.
+2. Read it out slowly, in two halves (`ABCD`, then `EFGH`), and ask them to read it back.
+3. Tell them:
+   > Open salif-xi.vercel.app, tap "Check a clinic", find your clinic, then tap "Update stock" and enter the code. Please keep the code inside the clinic. If it gets out, or you want a new one, call me and I'll switch it off.
+4. If they can't write it down, you may send it by SMS **to the same official number only**.
+5. Log `code given` and the holder's **role** in `notes`. **Never write the code itself** in the log, the notes or anywhere else. If it's lost, make a new one: that replaces the old one.
+
+If no, that's fine: you'll keep updating by phone.
+
 > Thank you. That could save someone a wasted journey.
 
 ## If they say...
@@ -60,11 +77,14 @@ Also ask the clinic's `question_to_settle` from the call list, if it has one.
 - **"Send a letter."** Ask who to address it to and log it. Don't push.
 - **"We can't share that."** Thank them and log `refused`.
 - **They need to attend to a patient.** End the call and try later.
+- **"Someone else is using our code"**, or reports look wrong: run `npx tsx scripts/revoke-code.ts <facility_id> --remove-reports --remote --yes`. That switches the code off and removes the reports sent with it (never your phone reports). Offer a new code on the next call.
+- **"We don't want to report any more."** Switch the code off the same way, without `--remove-reports` unless they ask.
 
 ## Rules
 - Log the person's **role**, never their name.
 - Never record the call without asking.
 - Never guess an answer or fill in a blank afterwards.
+- Never write down, screenshot or share a clinic's code. Only the clinic keeps it.
 - Never give medical advice or tell anyone where to go for treatment.
 
 ## Outcomes to log
