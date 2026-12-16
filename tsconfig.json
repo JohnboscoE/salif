@@ -10,8 +10,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "types": ["node", "vitest/globals"]
+    "noEmit": true
   },
-  "include": ["shared", "server", "scripts", "web/src", "api", "vite.config.ts", "vitest.config.ts"]
+  "include": ["shared", "server", "scripts", "web/src", "api", "vite.config.ts", "vitest.config.ts", "test-globals.d.ts"]
 }

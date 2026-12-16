@@ -12,5 +12,6 @@
 !/vercel.json
 !/vite.config.ts
 !/vitest.config.ts
+!/test-globals.d.ts
 !/LICENSE
 !/README.md
