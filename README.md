@@ -1,6 +1,6 @@
 # Salif
 
-[![Tests](https://github.com/JohnboscoE/salif/actions/workflows/test.yml/badge.svg?branch=build%2Fsalif)](https://github.com/JohnboscoE/salif/actions/workflows/test.yml)
+[![Tests](https://github.com/JohnboscoE/salif/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/JohnboscoE/salif/actions/workflows/test.yml)
 
 Check before you travel. Salif shows which public primary health clinics in Chikun Local Government Area, Kaduna State, Nigeria, last reported having 8 essential medicines, and how long ago each report was made.
 
