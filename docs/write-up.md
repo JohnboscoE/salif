@@ -12,7 +12,7 @@ For a pregnant woman or the carer of a sick child, a wasted journey on foot is n
 
 ## What I built
 
-Salif covers the 65 public primary health clinics in Chikun and 8 medicines for mothers and children: oxytocin, magnesium sulphate, misoprostol, iron and folic acid, tetanus vaccine, ORS and zinc, paracetamol and amoxicillin.
+Salif covers the 65 public primary health clinics in Chikun and 8 medicines for mothers and children: oxytocin, magnesium sulphate, misoprostol, iron and folic acid, tetanus vaccine, ORS and zinc, paracetamol and amoxicillin. Three of those eight — oxytocin, magnesium sulphate and misoprostol — are administered by staff during delivery rather than collected at a counter, and are included as a signal of whether a clinic is equipped for a safe delivery.
 
 - **Find a clinic.** Pick a medicine. Clinics that reported it in stock in the past 7 days come first, then the rest by ward, or by distance if you share your location.
 - **Every report shows its age.** Each report is a stamp on the clinic's stock card. Under 48 hours it's sharp. Up to 7 days it fades and says "may have changed". After that it only shows the date: "Not confirmed recently". A bar under each row fills as the report gets older, so you can read the age at a glance in bright sun.
@@ -21,7 +21,7 @@ Salif covers the 65 public primary health clinics in Chikun and 8 medicines for 
 - **Clinics report with their own code.** Each clinic gets its own code, which is stored scrambled and can be cancelled on its own. Wrong codes are rate-limited and logged without the code. Staff can try the form in practice mode without saving anything.
 - **A USSD menu for phones without data.** It goes medicine → ward → clinic, each screen under 182 characters, in Africa's Talking's format. In the app it's a simulator, labelled "Simulator. This is not a live phone code." A real code in Nigeria takes 3 to 6 months through the NCC ([Africa's Talking](https://help.africastalking.com/en/articles/2285287-how-long-does-it-take-to-get-onboarded-in-nigeria)).
 
-**Who it's for in practice.** Not one smartphone per patient. Nigeria's often-quoted 75% smartphone figure comes from a study of 12 major cities ([KPMG](https://kpmg.com/ng/en/insights/2026/09/nigeria-smartphone-study.html)), not rural Chikun. The realistic user is one person per ward who checks for others: a Ward Development Committee member, a community health worker or a birth attendant ([WDCs as PHC gatekeepers](https://pmc.ncbi.nlm.nih.gov/articles/PMC5266446)).
+**Who it's for in practice.** Salif is for someone who already knows which medicine they need — a repeat prescription, an ongoing condition, a routine antenatal visit. It answers where to get it, not what to take, and it reserves nothing: you still collect at the clinic. And not one smartphone per patient. Nigeria's often-quoted 75% smartphone figure comes from a study of 12 major cities ([KPMG](https://kpmg.com/ng/en/insights/2026/09/nigeria-smartphone-study.html)), not rural Chikun. The realistic user is one person per ward who checks for others: a Ward Development Committee member, a community health worker or a birth attendant ([WDCs as PHC gatekeepers](https://pmc.ncbi.nlm.nih.gov/articles/PMC5266446)).
 
 ## Where the reports come from
 

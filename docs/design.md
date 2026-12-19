@@ -8,6 +8,8 @@ The idea: each report looks like an ink stamp on the paper stock card a clinic d
 
 A pregnant woman or a community health worker on a cheap Android phone, outdoors, one hand, slow or no data.
 
+She already knows which medicine she is after — a repeat prescription, an ongoing condition, a routine antenatal visit. Salif answers where to get it, not what to take, so no screen suggests a medicine for a symptom.
+
 ## Colours
 
 All text pairs pass WCAG AA (4.5:1); graphics pass 3:1. Status is never shown by colour alone: every stamp has its state in words, and every row has the full status sentence.
