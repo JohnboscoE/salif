@@ -8,6 +8,14 @@ A report is shown as the clinic reported it. Nobody checks the shelf, and stock 
 
 Salif does not give medical advice. In an emergency, go to the nearest hospital.
 
+## Who this is for
+
+Someone who already knows which medicine they need: a repeat prescription, an ongoing condition, or a routine antenatal visit. Salif answers "where can I get this?", not "what should I take?"
+
+It does not diagnose, does not suggest what to take, and does not dispense, deliver or reserve anything — you still collect at the clinic. There is no reservation: a clinic can run out the same day, and several people acting on the same report can empty a shelf between them.
+
+Three of the eight medicines — oxytocin, magnesium sulphate and misoprostol — are given by clinic staff during delivery rather than collected at a counter. They are here as a signal of whether a clinic is equipped for a safe delivery, not as something to ask for.
+
 - **Live, real clinics:** https://salif-xi.vercel.app. The front page explains Salif with a short animation; the app itself is at https://salif-xi.vercel.app/app/
 - **Demo for judges:** https://salif-demo.vercel.app. Two made-up clinics, labelled "Demo data" on every screen. The code for Sample Clinic North is `TEST-2345`; it works only on the demo site.
 - **Write-up:** [`docs/write-up.md`](docs/write-up.md)

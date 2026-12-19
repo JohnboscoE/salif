@@ -87,6 +87,8 @@ export const ui = {
   aboutBody: [
     'Salif shows what each public primary health clinic in Chikun Local Government Area, Kaduna State, last reported about 8 essential medicines, and how long ago it reported.',
     'Reports come from clinic staff, or from phone calls to the clinic. Nobody checks the shelf, and stock can change the same day. An old report is shown with its date so you can judge it yourself.',
+    'Salif is for someone who already knows which medicine they need. It answers where you can get it, not what you should take. It does not dispense or reserve anything: you still collect at the clinic, and several people acting on the same report can empty a shelf between them.',
+    'Oxytocin, magnesium sulphate and misoprostol are given by clinic staff during delivery, not collected at a counter. They show whether a clinic is equipped for a safe delivery.',
     'Salif does not give medical advice. In an emergency, go to the nearest hospital.',
   ],
   workHere: 'Work at this clinic?',
